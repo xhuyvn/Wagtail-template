@@ -1,0 +1,16 @@
+{% load i18n wagtailcore_tags wagtailimages_tags core_tags %}
+{% if page.search_description %}<meta name="description" content="{{ page.search_description }}">{% endif %}
+{% hreflang_tags %}
+{% if page and page.pk %}
+<meta property="og:type" content="{{ page.og_type|default:'website' }}">
+<meta property="og:title" content="{% firstof page.seo_title page.title %}">
+<meta property="og:url" content="{% fullpageurl page %}">
+<meta property="og:locale" content="{% if page.locale.language_code == 'vi' %}vi_VN{% else %}en_US{% endif %}">
+{% if current_site.site_name %}<meta property="og:site_name" content="{{ current_site.site_name }}">{% endif %}
+{% if page.search_description %}<meta property="og:description" content="{{ page.search_description }}">{% endif %}
+{% with og=page.get_og_image %}{% if og %}{% image og fill-1200x630 format-jpeg as og_img %}
+<meta property="og:image" content="{{ og_img.full_url }}">
+<meta property="og:image:width" content="{{ og_img.width }}"><meta property="og:image:height" content="{{ og_img.height }}">
+<meta name="twitter:card" content="summary_large_image">{% endif %}{% endwith %}
+{% json_ld page %}
+{% endif %}

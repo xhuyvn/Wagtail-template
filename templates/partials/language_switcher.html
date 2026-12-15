@@ -1,0 +1,8 @@
+{% load i18n core_tags %}{% language_links as langs %}
+<nav aria-label="{% translate 'Ngôn ngữ' %}" class="flex items-center gap-1 text-sm">
+    {% for lang in langs %}
+        <a href="{{ lang.url }}" hreflang="{{ lang.code }}" lang="{{ lang.code }}"
+           class="px-2 py-1 rounded {% if lang.active %}font-semibold bg-[var(--primary-color)] text-white{% else %}hover:underline{% endif %}"
+           {% if lang.active %}aria-current="true"{% endif %} data-lang="{{ lang.code }}">{{ lang.code|upper }}</a>
+    {% endfor %}
+</nav>

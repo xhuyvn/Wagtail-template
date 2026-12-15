@@ -1,0 +1,21 @@
+{% extends "partials/skeleton.html" %}{% load i18n wagtailcore_tags wagtailimages_tags %}
+{% block body_class %}site-a min-h-screen bg-[var(--background-color)] text-gray-900 font-serif{% endblock %}
+{% block navbar %}
+<header class="border-b border-gray-200 bg-white/90 backdrop-blur">
+    <div class="max-w-3xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
+        <a href="{% pageurl current_site.root_page.localized %}" class="flex items-center gap-2 text-xl font-bold text-[var(--secondary-color)]">
+            {% with logo=settings.core.ThemeSettings.logo %}{% if logo %}{% image logo height-40 format-webp %}{% endif %}{% endwith %}
+            <span>{{ current_site.site_name|default:"Novel Reviews" }}</span>
+        </a>
+        <div class="flex items-center gap-3 font-sans">
+            {% include "partials/search_form.html" %}
+            {% include "partials/language_switcher.html" %}
+        </div>
+    </div>
+</header>
+{% endblock %}
+{% block footer %}
+<footer class="mt-16 border-t border-gray-200 py-8 text-center text-sm text-gray-500 font-sans">
+    <p>&copy; {% now "Y" %} {{ current_site.site_name }} · <a class="underline" href="{% pageurl current_site.root_page.localized %}feed/">RSS</a></p>
+</footer>
+{% endblock %}

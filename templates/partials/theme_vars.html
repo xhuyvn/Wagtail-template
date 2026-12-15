@@ -1,0 +1,14 @@
+{% load wagtailimages_tags %}{% with theme=settings.core.ThemeSettings %}
+{# Colours are validated by RegexValidator(^#[0-9A-Fa-f]{6}$) so no arbitrary CSS can be injected here. #}
+<style>
+:root {
+    --primary-color: {{ theme.primary_color|default:"#1d4ed8" }};
+    --secondary-color: {{ theme.secondary_color|default:"#0f172a" }};
+    --background-color: {{ theme.background_color|default:"#ffffff" }};
+{% if theme.background_image %}{% image theme.background_image width-1920 format-webp as bg_lg %}{% image theme.background_image width-800 format-webp as bg_sm %}    --background-image: url("{{ bg_sm.url }}");
+}
+@media (min-width: 801px) { :root { --background-image: url("{{ bg_lg.url }}"); } }
+{% else %}    --background-image: none;
+}
+{% endif %}</style>
+{% endwith %}

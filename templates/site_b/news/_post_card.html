@@ -1,0 +1,9 @@
+{% load wagtailcore_tags wagtailimages_tags %}
+<article class="group">
+    <a href="{% pageurl post %}" class="block">
+        {% if post.feed_image %}<div class="aspect-video overflow-hidden bg-gray-100">{% image post.feed_image fill-640x360 format-webp loading="lazy" class="w-full h-full object-cover" %}</div>{% endif %}
+        <h3 class="mt-2 {% if large %}text-2xl{% else %}text-base{% endif %} font-bold leading-snug group-hover:text-[var(--primary-color)]">{{ post.title }}</h3>
+    </a>
+    <p class="text-xs text-gray-500 mt-1">{{ post.date|date:"SHORT_DATE_FORMAT" }}</p>
+    {% if large and post.search_description %}<p class="mt-1 text-gray-700">{{ post.search_description }}</p>{% endif %}
+</article>

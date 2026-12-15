@@ -1,0 +1,26 @@
+{% extends "partials/skeleton.html" %}{% load i18n wagtailcore_tags wagtailimages_tags %}
+{% block body_class %}site-b min-h-screen bg-[var(--background-color)] text-gray-900 font-sans{% endblock %}
+{% block navbar %}
+<header class="bg-[var(--secondary-color)] text-white">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <a href="{% pageurl current_site.root_page.localized %}" class="flex items-center gap-2 text-2xl font-black tracking-tight">
+            {% with logo=settings.core.ThemeSettings.logo %}{% if logo %}{% image logo height-40 format-webp %}{% endif %}{% endwith %}
+            <span>{{ current_site.site_name|default:"News" }}</span>
+        </a>
+        <div class="flex items-center gap-3">
+            {% include "partials/search_form.html" %}
+            {% include "partials/language_switcher.html" %}
+        </div>
+    </div>
+    <nav class="border-t border-white/20" aria-label="{% translate 'Chuyên mục' %}">
+        <ul class="max-w-6xl mx-auto px-4 flex flex-wrap gap-4 py-2 text-sm">
+        {% for cat in current_site.root_page.localized.get_children.live.in_menu %}
+            <li><a class="hover:underline" href="{% pageurl cat %}">{{ cat.title }}</a></li>
+        {% endfor %}
+        </ul>
+    </nav>
+</header>
+{% endblock %}
+{% block footer %}
+<footer class="mt-16 bg-[var(--secondary-color)] text-white/80 py-8 text-center text-sm">&copy; {% now "Y" %} {{ current_site.site_name }}</footer>
+{% endblock %}
