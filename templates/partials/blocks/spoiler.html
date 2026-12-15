@@ -1,0 +1,5 @@
+{% load i18n wagtailcore_tags %}
+<details class="spoiler">
+    <summary>{% translate "Cảnh báo spoiler" %}: {{ value.summary }}</summary>
+    <div class="rich-text">{{ value.content|richtext }}</div>
+</details>

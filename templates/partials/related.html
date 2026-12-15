@@ -1,0 +1,10 @@
+{% load i18n wagtailcore_tags wagtailimages_tags %}{% if related %}
+<aside class="mt-12 border-t pt-6">
+    <h2 class="text-xl font-bold mb-4">{% translate "Bài liên quan" %}</h2>
+    <ul class="grid gap-4 sm:grid-cols-2">
+    {% for item in related %}
+        <li><a href="{% pageurl item %}" class="hover:underline font-medium">{% firstof item.display_title item.title %}</a></li>
+    {% endfor %}
+    </ul>
+</aside>
+{% endif %}

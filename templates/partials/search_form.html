@@ -1,0 +1,7 @@
+{% load i18n %}
+<form action="{% url 'search' %}" method="get" role="search" class="flex">
+    <label for="q" class="sr-only">{% translate "Tìm kiếm" %}</label>
+    <input id="q" type="search" name="q" value="{{ query|default:'' }}" placeholder="{% translate 'Tìm kiếm' %}…"
+           class="w-40 md:w-56 border border-gray-300 rounded-l px-2 py-1 text-sm text-gray-900">
+    <button type="submit" class="rounded-r px-3 py-1 text-sm text-white bg-[var(--primary-color)]">{% translate "Tìm" %}</button>
+</form>

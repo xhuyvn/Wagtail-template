@@ -1,0 +1,49 @@
+{% extends "site_a/base.html" %}{% load i18n wagtailcore_tags wagtailimages_tags %}
+{% block extra_head %}<link rel="alternate" type="application/rss+xml" title="{{ page.title }} RSS" href="{% pageurl page %}feed/">{% endblock %}
+{% block content %}
+<article class="max-w-3xl mx-auto px-4 py-10">
+    {% include "partials/breadcrumb.html" %}
+    <div class="flex flex-col sm:flex-row gap-6">
+        {% if page.cover %}<div class="shrink-0 w-40">{% image page.cover fill-320x480 format-webp class="rounded shadow" %}</div>{% endif %}
+        <div>
+            <h1 class="text-3xl font-bold text-[var(--secondary-color)]">{{ page.title }}</h1>
+            {% if page.original_title %}<p class="text-gray-500 italic" lang="">{{ page.original_title }}</p>{% endif %}
+            <dl class="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm font-sans">
+                {% if page.novel_author %}<dt class="text-gray-500">{% translate "Tác giả" %}</dt><dd>{{ page.novel_author }}</dd>{% endif %}
+                {% if genres %}<dt class="text-gray-500">{% translate "Thể loại" %}</dt><dd>{% for g in genres %}{{ g.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</dd>{% endif %}
+                <dt class="text-gray-500">{% translate "Trạng thái" %}</dt><dd>{{ page.get_status_display }}</dd>
+                {% if page.overall_score %}<dt class="text-gray-500">{% translate "Điểm" %}</dt><dd>{{ page.overall_score }}/10</dd>{% endif %}
+                {% if page.source_url %}<dt class="text-gray-500">{% translate "Nguồn" %}</dt><dd><a class="underline" href="{{ page.source_url }}" rel="nofollow noopener" target="_blank">{{ page.source_url|truncatechars:40 }}</a></dd>{% endif %}
+            </dl>
+            <a href="{% pageurl page %}feed/" class="inline-block mt-4 font-sans text-sm px-3 py-1 rounded text-white bg-[var(--primary-color)]">{% translate "Theo dõi qua RSS" %}</a>
+        </div>
+    </div>
+
+    {% if progress.reviewed_to %}
+    <div class="mt-8 font-sans" data-testid="progress">
+        <p class="text-sm">{% blocktranslate with x=progress.reviewed_to %}Đã review tới chương {{ x }}{% endblocktranslate %}{% if progress.total %} / {{ progress.total }}{% endif %}</p>
+        {% if progress.percent is not None %}
+        <div class="mt-1 h-2 rounded bg-gray-200" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ progress.percent }}">
+            <div class="h-2 rounded bg-[var(--primary-color)]" style="width: {{ progress.percent }}%"></div>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% if page.summary %}<div class="rich-text mt-8">{{ page.summary|richtext }}</div>{% endif %}
+
+    <section class="mt-10">
+        <h2 class="text-2xl font-bold">{% translate "Mục lục" %}</h2>
+        <ol class="mt-4 space-y-2" data-testid="toc">
+        {% for review in reviews %}
+            <li class="{% if review.pk == latest_review.pk %}p-3 rounded border-l-4 border-[var(--primary-color)] bg-gray-50{% endif %}">
+                <a class="hover:underline" href="{% pageurl review %}">{% translate "Kỳ" %} {{ review.episode_number }}{% if review.chapter_from %} — {% translate "chương" %} {{ review.chapter_from }}–{{ review.chapter_to }}{% endif %}: {{ review.title }}</a>
+                {% if review.pk == latest_review.pk %}<span class="ml-2 text-xs font-sans uppercase text-[var(--primary-color)]">{% translate "Mới nhất" %}</span>{% endif %}
+            </li>
+        {% empty %}
+            <li class="text-gray-500">{% translate "Chưa có kỳ review nào." %}</li>
+        {% endfor %}
+        </ol>
+    </section>
+</article>
+{% endblock %}

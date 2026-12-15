@@ -1,0 +1,19 @@
+# ~/.config/rclone/rclone.conf
+[r2]
+type = s3
+provider = Cloudflare
+access_key_id = <R2 token access key (read-only is enough for backups)>
+secret_access_key = <secret>
+endpoint = https://<ACCOUNT_ID>.r2.cloudflarestorage.com
+region = auto
+# Required for R2: the token is scoped to one bucket and cannot list/create buckets.
+no_check_bucket = true
+
+[offsite]
+# Any other provider (Backblaze B2, S3, another R2 account, local disk...).
+type = s3
+provider = Other
+access_key_id = <...>
+secret_access_key = <...>
+endpoint = https://s3.example.com
+no_check_bucket = true

@@ -1,0 +1,21 @@
+{% load static i18n wagtailcore_tags wagtailuserbar core_tags %}{% get_current_language as LANGUAGE_CODE %}{% wagtail_site as current_site %}<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}" class="{% block html_class %}{% endblock %}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{% if page %}{% firstof page.seo_title page.title %}{% endif %}{% endblock %}{% if current_site.site_name %} | {{ current_site.site_name }}{% endif %}</title>
+    {% include "partials/head_meta.html" %}
+    {% include "partials/tailwind.html" %}
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+    {% include "partials/theme_vars.html" %}
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+    <a href="#main" class="skip-link">{% translate "Bỏ qua tới nội dung" %}</a>
+    {% block navbar %}{% endblock %}
+    <main id="main">{% block content %}{% endblock %}</main>
+    {% block footer %}{% endblock %}
+    {% wagtailuserbar %}
+    <script src="{% static 'js/site.js' %}" defer></script>
+</body>
+</html>

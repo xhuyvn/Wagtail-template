@@ -1,0 +1,9 @@
+{% load i18n wagtailcore_tags %}
+<nav aria-label="Breadcrumb" class="text-sm text-gray-500 mb-4">
+    <ol class="flex flex-wrap gap-1">
+    {% for crumb in page.get_ancestors|slice:"2:" %}
+        <li><a class="hover:underline" href="{% pageurl crumb %}">{{ crumb.title }}</a> <span aria-hidden="true">/</span></li>
+    {% endfor %}
+        <li aria-current="page" class="text-gray-700">{{ page.title }}</li>
+    </ol>
+</nav>

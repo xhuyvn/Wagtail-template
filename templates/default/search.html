@@ -1,0 +1,20 @@
+{% extends base_template %}{% load i18n wagtailcore_tags %}
+{% block title %}{% translate "Tìm kiếm" %}{% if query %}: {{ query }}{% endif %}{% endblock %}
+{% block content %}
+<section class="max-w-3xl mx-auto px-4 py-8">
+    <h1 class="text-2xl font-bold mb-4">{% translate "Tìm kiếm" %}</h1>
+    {% include "partials/search_form.html" %}
+    {% if query %}
+        <p class="mt-4 text-gray-600">{% blocktranslate count counter=results.paginator.count %}{{ counter }} kết quả cho “{{ query }}”{% plural %}{{ counter }} kết quả cho “{{ query }}”{% endblocktranslate %}</p>
+        <ul class="mt-6 space-y-4">
+        {% for result in results %}
+            <li><a class="text-lg font-semibold hover:underline" href="{% pageurl result %}">{% firstof result.display_title result.title %}</a>
+                {% if result.search_description %}<p class="text-gray-600">{{ result.search_description }}</p>{% endif %}</li>
+        {% empty %}
+            <li>{% translate "Không tìm thấy kết quả nào." %}</li>
+        {% endfor %}
+        </ul>
+        {% include "partials/pagination.html" with items=results %}
+    {% endif %}
+</section>
+{% endblock %}

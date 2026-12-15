@@ -1,0 +1,14 @@
+# Pinned for reproducible builds. See README.md, section "Versions" for the rationale.
+# --- Core (pinned by the specification) ---
+Django==6.1.4
+wagtail==8.1.1
+wagtail-localize==1.15
+
+# --- Infrastructure (latest release at build time) ---
+django-environ==0.14.0          # classifiers list up to Django 6.0; works with 6.1 (pure settings parsing)
+django-axes[ipware]==9.1.0      # declares Django 6.1 support
+whitenoise==6.12.0              # classifiers list up to Django 6.0; no Django-version-specific code paths
+gunicorn==27.0.1                # WSGI server, independent of Django version
+psycopg[binary]==3.3.10         # PostgreSQL 18 compatible driver
+django-storages[s3]==1.14.6     # has NOT yet declared Django 6.1 support (classifiers stop at 5.1); S3Storage tested OK
+redis==8.2.1                    # client for django.core.cache.backends.redis.RedisCache

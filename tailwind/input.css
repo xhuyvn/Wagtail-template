@@ -1,0 +1,5 @@
+/* Tailwind v4 — built by the standalone CLI in the Dockerfile:
+ *   tailwindcss -i tailwind/input.css -o core/static/css/site.css --minify
+ * Automatic source detection is disabled; ONLY templates/ is scanned. */
+@import "tailwindcss" source(none);
+@source "../templates";

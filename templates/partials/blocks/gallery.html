@@ -1,0 +1,15 @@
+{% load wagtailimages_tags %}
+<section class="gallery" data-gallery>
+    {% if value.title %}<h3 class="gallery__title">{{ value.title }}</h3>{% endif %}
+    <div class="gallery__grid">
+    {% for item in value.images %}
+        {% image item.image fill-400x300 format-webp as thumb %}{% image item.image max-1600x1600 format-webp as full %}
+        <figure class="gallery__item">
+            <a href="{{ full.url }}" data-lightbox data-caption="{{ item.caption }}">
+                <img src="{{ thumb.url }}" width="{{ thumb.width }}" height="{{ thumb.height }}" alt="{{ item.caption|default:item.image.title }}" loading="lazy" decoding="async">
+            </a>
+            {% if item.caption %}<figcaption>{{ item.caption }}</figcaption>{% endif %}
+        </figure>
+    {% endfor %}
+    </div>
+</section>

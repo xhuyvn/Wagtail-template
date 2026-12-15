@@ -1,0 +1,27 @@
+{% extends "site_b/base.html" %}{% load i18n wagtailcore_tags %}
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 py-8">
+    <h1 class="sr-only">{{ page.title }}</h1>
+    {% if featured_posts %}
+    <section aria-labelledby="featured" class="grid gap-6 md:grid-cols-3 border-b pb-8">
+        <h2 id="featured" class="sr-only">{% translate "Tin nổi bật" %}</h2>
+        <div class="md:col-span-2">{% include "site_b/news/_post_card.html" with post=featured_posts.0 large=True %}</div>
+        <div class="space-y-4">{% for post in featured_posts|slice:"1:" %}{% include "site_b/news/_post_card.html" %}{% endfor %}</div>
+    </section>
+    {% endif %}
+    <div class="grid gap-8 md:grid-cols-4 mt-8">
+        <section class="md:col-span-3 space-y-10">
+        {% for block in category_blocks %}{% if block.posts %}
+            <div>
+                <h2 class="text-xl font-bold border-b-2 border-[var(--primary-color)] pb-1 mb-4"><a href="{% pageurl block.category %}">{{ block.category.title }}</a></h2>
+                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{% for post in block.posts %}{% include "site_b/news/_post_card.html" %}{% endfor %}</div>
+            </div>
+        {% endif %}{% endfor %}
+        </section>
+        <aside>
+            <h2 class="text-lg font-bold border-b-2 border-[var(--primary-color)] pb-1 mb-4">{% translate "Tin mới nhất" %}</h2>
+            <ol class="space-y-3 text-sm">{% for post in latest_posts %}<li><a class="hover:underline" href="{% pageurl post %}">{{ post.title }}</a></li>{% empty %}<li class="text-gray-500">{% translate "Chưa có bài viết." %}</li>{% endfor %}</ol>
+        </aside>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "site_a/base.html" %}{% load i18n wagtailcore_tags wagtailimages_tags %}
+{% block content %}
+<section class="max-w-5xl mx-auto px-4 py-10">
+    <h1 class="text-3xl font-bold text-[var(--secondary-color)]">{{ page.title }}</h1>
+    {% if page.intro %}<div class="rich-text mt-2">{{ page.intro|richtext }}</div>{% endif %}
+    <form method="get" class="mt-6 flex flex-wrap gap-3 font-sans text-sm">
+        <label>{% translate "Thể loại" %}
+            <select name="genre" class="border rounded px-2 py-1" onchange="this.form.submit()">
+                <option value="">{% translate "Tất cả" %}</option>
+                {% for genre in genres %}<option value="{{ genre.slug }}" {% if genre.slug == current_genre %}selected{% endif %}>{{ genre.name }}</option>{% endfor %}
+            </select>
+        </label>
+        <label>{% translate "Trạng thái" %}
+            <select name="status" class="border rounded px-2 py-1" onchange="this.form.submit()">
+                <option value="">{% translate "Tất cả" %}</option>
+                {% for value, label in status_choices %}<option value="{{ value }}" {% if value == current_status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+        </label>
+        <noscript><button type="submit" class="border rounded px-2">{% translate "Lọc" %}</button></noscript>
+    </form>
+    <ul class="mt-8 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-6">
+    {% for novel in novels %}
+        <li>
+            <a href="{% pageurl novel %}" class="group block">
+                <div class="aspect-[2/3] overflow-hidden rounded bg-gray-100">
+                    {% if novel.cover %}{% image novel.cover fill-400x600 format-webp loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition" %}{% endif %}
+                </div>
+                <h2 class="mt-2 font-semibold group-hover:underline">{{ novel.title }}</h2>
+                <p class="text-xs text-gray-500 font-sans">{{ novel.get_status_display }}</p>
+            </a>
+        </li>
+    {% empty %}
+        <li class="col-span-full text-gray-500">{% translate "Không có truyện nào." %}</li>
+    {% endfor %}
+    </ul>
+</section>
+{% endblock %}

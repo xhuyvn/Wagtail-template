@@ -1,0 +1,13 @@
+{% extends "partials/skeleton.html" %}{% load i18n wagtailcore_tags %}
+{% block body_class %}min-h-screen bg-[var(--background-color)] text-gray-900{% endblock %}
+{% block navbar %}
+<header class="border-b">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+        <a href="{% if current_site %}{% pageurl current_site.root_page.localized %}{% else %}/{% endif %}" class="font-bold">{{ current_site.site_name|default:"Wagtail" }}</a>
+        {% include "partials/search_form.html" %}
+        {% include "partials/language_switcher.html" %}
+    </div>
+</header>
+{% endblock %}
+{% block content %}{% endblock %}
+{% block footer %}<footer class="border-t mt-12 py-6 text-center text-sm text-gray-500">&copy; {% now "Y" %} {{ current_site.site_name }}</footer>{% endblock %}

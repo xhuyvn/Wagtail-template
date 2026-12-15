@@ -1,0 +1,122 @@
+# Joins an EXISTING Traefik (v3) running on the external network ${TRAEFIK_NETWORK}.
+# No service publishes ports: all HTTP(S) traffic arrives through Traefik.
+#
+#   docker compose build
+#   docker compose run --rm web python manage.py migrate
+#   docker compose run --rm web python manage.py setup_sites
+#   docker compose up -d
+
+name: wagtail-multisite
+
+x-web-env: &web-env
+  env_file: .env
+
+services:
+  web:
+    build: .
+    image: wagtail-multisite:latest
+    <<: *web-env
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - traefik_proxy
+      - internal
+    labels:
+      - traefik.enable=true
+      # web is on TWO networks: tell Traefik which one to use, otherwise it may
+      # pick the IP on "internal" (unreachable for Traefik) and answer 504.
+      - traefik.docker.network=${TRAEFIK_NETWORK:-traefik_proxy}
+      - traefik.http.services.wagtail.loadbalancer.server.port=8000
+
+      # --- Site A: domaina.com + www.domaina.com ---
+      - traefik.http.routers.site-a.rule=Host(`${SITE_A_HOSTNAME:-domaina.com}`) || Host(`www.${SITE_A_HOSTNAME:-domaina.com}`)
+      - traefik.http.routers.site-a.entrypoints=${TRAEFIK_ENTRYPOINT:-websecure}
+      - traefik.http.routers.site-a.tls=true
+      - traefik.http.routers.site-a.tls.certresolver=${TRAEFIK_CERTRESOLVER:-cloudflare}
+      - traefik.http.routers.site-a.tls.domains[0].main=${SITE_A_HOSTNAME:-domaina.com}
+      - traefik.http.routers.site-a.tls.domains[0].sans=www.${SITE_A_HOSTNAME:-domaina.com}
+      - traefik.http.routers.site-a.service=wagtail
+      - traefik.http.routers.site-a.middlewares=www-to-apex@docker,upload-limit@docker,compress-html@docker
+
+      # --- Site B: domainb.com + www.domainb.com ---
+      - traefik.http.routers.site-b.rule=Host(`${SITE_B_HOSTNAME:-domainb.com}`) || Host(`www.${SITE_B_HOSTNAME:-domainb.com}`)
+      - traefik.http.routers.site-b.entrypoints=${TRAEFIK_ENTRYPOINT:-websecure}
+      - traefik.http.routers.site-b.tls=true
+      - traefik.http.routers.site-b.tls.certresolver=${TRAEFIK_CERTRESOLVER:-cloudflare}
+      - traefik.http.routers.site-b.tls.domains[0].main=${SITE_B_HOSTNAME:-domainb.com}
+      - traefik.http.routers.site-b.tls.domains[0].sans=www.${SITE_B_HOSTNAME:-domainb.com}
+      - traefik.http.routers.site-b.service=wagtail
+      - traefik.http.routers.site-b.middlewares=www-to-apex@docker,upload-limit@docker,compress-html@docker
+
+      # --- Middlewares ---
+      # 301 www.<domain> -> <domain> (keeps path and query)
+      - traefik.http.middlewares.www-to-apex.redirectregex.regex=^https?://www\.(.+)
+      - traefik.http.middlewares.www-to-apex.redirectregex.replacement=https://$${1}
+      - traefik.http.middlewares.www-to-apex.redirectregex.permanent=true
+      # Max request body = MAX_UPLOAD_MB (keep in sync with Django DATA_UPLOAD_MAX_MEMORY_SIZE /
+      # WAGTAILIMAGES_MAX_UPLOAD_SIZE). Cloudflare Free rejects bodies > 100 MB anyway.
+      - traefik.http.middlewares.upload-limit.buffering.maxRequestBodyBytes=${TRAEFIK_MAX_BODY_BYTES:-20971520}
+      - traefik.http.middlewares.upload-limit.buffering.memRequestBodyBytes=2097152
+      # gzip/brotli for dynamic HTML; static files are already pre-compressed by WhiteNoise.
+      - traefik.http.middlewares.compress-html.compress=true
+      - traefik.http.middlewares.compress-html.compress.excludedcontenttypes=image/png,image/jpeg,image/webp,image/avif,font/woff2
+      - traefik.http.middlewares.compress-html.compress.minresponsebodybytes=1024
+
+  db:
+    image: postgres:18.6
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-wagtail}
+      POSTGRES_USER: ${POSTGRES_USER:-wagtail}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    # PostgreSQL 18 images use PGDATA=/var/lib/postgresql/18/docker, so the volume
+    # is mounted on /var/lib/postgresql (NOT /var/lib/postgresql/data as in <= 17).
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./backups:/backups
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  redis:
+    image: redis:8.2-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--maxmemory", "${REDIS_MAXMEMORY:-256mb}", "--maxmemory-policy", "allkeys-lru", "--save", "", "--appendonly", "no"]
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  # Optional: Cloudflare Tunnel instead of opening 80/443 (see docs/cloudflare.md, option 1).
+  # Enable with:  docker compose --profile tunnel up -d
+  cloudflared:
+    image: cloudflare/cloudflared:2026.11.1
+    profiles: ["tunnel"]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    networks:
+      - traefik_proxy
+
+volumes:
+  pgdata:
+
+networks:
+  traefik_proxy:
+    name: ${TRAEFIK_NETWORK:-traefik_proxy}
+    external: true
+  internal:
+    internal: true

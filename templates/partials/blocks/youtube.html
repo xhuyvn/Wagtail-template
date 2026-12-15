@@ -1,0 +1,9 @@
+{% load i18n %}{% if video_id %}
+{# Facade: only a thumbnail + play button is loaded. The youtube-nocookie iframe is injected on click (static/js/site.js). #}
+<div class="yt-facade" data-youtube-id="{{ video_id }}">
+    <button type="button" class="yt-facade__button" aria-label="{% translate 'Phát video' %}">
+        <img src="https://i.ytimg.com/vi/{{ video_id }}/hqdefault.jpg" alt="" loading="lazy" decoding="async" width="480" height="360">
+        <span class="yt-facade__play" aria-hidden="true"></span>
+    </button>
+</div>
+{% endif %}

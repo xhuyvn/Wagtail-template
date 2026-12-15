@@ -1,0 +1,21 @@
+{% extends "site_a/base.html" %}{% load i18n wagtailcore_tags wagtailimages_tags %}
+{% block extra_head %}<link rel="alternate" type="application/rss+xml" title="RSS" href="{% pageurl page %}feed/">{% endblock %}
+{% block content %}
+<section class="max-w-3xl mx-auto px-4 py-10">
+    <h1 class="text-4xl font-bold text-[var(--secondary-color)]">{{ page.title }}</h1>
+    {% if page.intro %}<div class="rich-text mt-4 text-lg">{{ page.intro|richtext }}</div>{% endif %}
+    {% if novel_index %}<p class="mt-6 font-sans"><a class="text-[var(--primary-color)] underline" href="{% pageurl novel_index %}">{% translate "Danh sách truyện" %} &rarr;</a></p>{% endif %}
+    <h2 class="mt-10 text-2xl font-bold">{% translate "Kỳ review mới" %}</h2>
+    <ul class="mt-4 divide-y">
+    {% for review in latest_reviews %}
+        <li class="py-4">
+            <a class="text-lg font-semibold hover:underline" href="{% pageurl review %}">{{ review.display_title }}</a>
+            <p class="text-sm text-gray-500 font-sans">{{ review.date|date:"SHORT_DATE_FORMAT" }}</p>
+            <a class="text-sm text-[var(--primary-color)] font-sans" href="{% pageurl review %}">{% translate "Đọc tiếp" %} &rarr;</a>
+        </li>
+    {% empty %}
+        <li class="py-4 text-gray-500">{% translate "Chưa có bài viết." %}</li>
+    {% endfor %}
+    </ul>
+</section>
+{% endblock %}

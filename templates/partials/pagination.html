@@ -1,0 +1,7 @@
+{% load i18n %}{% if items.has_other_pages %}
+<nav class="flex justify-center gap-2 my-8" aria-label="{% translate 'Phân trang' %}">
+    {% if items.has_previous %}<a class="px-3 py-1 border rounded" href="?{% if query %}q={{ query|urlencode }}&amp;{% endif %}page={{ items.previous_page_number }}">&larr; {% translate "Trước" %}</a>{% endif %}
+    <span class="px-3 py-1">{{ items.number }} / {{ items.paginator.num_pages }}</span>
+    {% if items.has_next %}<a class="px-3 py-1 border rounded" href="?{% if query %}q={{ query|urlencode }}&amp;{% endif %}page={{ items.next_page_number }}">{% translate "Sau" %} &rarr;</a>{% endif %}
+</nav>
+{% endif %}
