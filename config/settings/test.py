@@ -12,6 +12,9 @@ STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.InMemoryStorage"},
     "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
 }
+# Pinned so a developer's .env (e.g. *.localhost from .env.local.example) can't leak in.
+SITE_A_HOSTNAME = "domaina.com"
+SITE_B_HOSTNAME = "domainb.com"
 ALLOWED_HOSTS = ["domaina.com", "www.domaina.com", "domainb.com", "www.domainb.com", "testserver"]
 ADMIN_HOST = "domaina.com"
 ADMIN_URL = "quan-tri-he-thong/"
