@@ -1,26 +1,82 @@
-{% extends "partials/skeleton.html" %}{% load i18n wagtailcore_tags wagtailimages_tags %}
-{% block body_class %}site-b min-h-screen bg-[var(--background-color)] text-gray-900 font-sans{% endblock %}
-{% block navbar %}
-<header class="bg-[var(--secondary-color)] text-white">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-        <a href="{% pageurl current_site.root_page.localized %}" class="flex items-center gap-2 text-2xl font-black tracking-tight">
-            {% with logo=settings.core.ThemeSettings.logo %}{% if logo %}{% image logo height-40 format-webp %}{% endif %}{% endwith %}
-            <span>{{ current_site.site_name|default:"News" }}</span>
+{% extends "partials/skeleton.html" %}{% load static i18n wagtailcore_tags wagtailimages_tags core_tags %}
+{# Site B — AITECH24H "Open Lab" design (core/static/css/theme-aitech.css). #}
+{% block theme_head %}
+    <link rel="icon" type="image/svg+xml" href="{% static 'site_b/favicon.svg' %}">
+    <meta name="theme-color" content="#f9f9f9" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#1f2b37" media="(prefers-color-scheme: dark)">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Noto+Serif+Display:wght@500;600&display=swap">
+    <link rel="stylesheet" href="{% static 'css/theme-aitech.css' %}">
+    {% include "partials/theme_init.html" %}
+{% endblock %}
+{% block body_class %}site-b min-h-screen{% endblock %}
+{% block navbar %}{% with home=current_site.root_page.localized parent_pk=page.get_parent.pk %}
+<header class="ai-header">
+    <div class="ai-container flex h-16 items-center gap-3 sm:h-[4.5rem] sm:gap-6">
+        <a href="{% pageurl home %}" class="inline-flex shrink-0 items-center gap-2.5" aria-label="{{ current_site.site_name }}">
+            {% with logo=settings.core.ThemeSettings.logo %}{% if logo %}{% image logo height-40 format-webp class="h-8 w-auto sm:h-9" alt="" %}{% else %}
+            <img src="{% static 'site_b/signal-mark-light.svg' %}" alt="" width="43" height="32" class="ai-logo-light h-7 w-auto sm:h-8">
+            <img src="{% static 'site_b/signal-mark-dark.svg' %}" alt="" width="43" height="32" class="ai-logo-dark h-7 w-auto sm:h-8">{% endif %}{% endwith %}
+            <span class="text-lg font-bold tracking-tight ai-text sm:text-xl">{{ current_site.site_name|default:"News" }}</span>
         </a>
-        <div class="flex items-center gap-3">
-            {% include "partials/search_form.html" %}
-            {% include "partials/language_switcher.html" %}
+        <nav aria-label="{% translate 'Chuyên mục' %}" class="hidden items-center gap-5 whitespace-nowrap md:flex lg:ms-6 lg:gap-7">
+            {% for cat in home.get_children.live.in_menu %}
+            <a class="ai-nav-link" href="{% pageurl cat %}"{% if cat.pk == page.pk or cat.pk == parent_pk %} aria-current="page"{% endif %}>{{ cat.title }}</a>
+            {% endfor %}
+        </nav>
+        <div class="ms-auto flex items-center gap-1.5 sm:gap-2">
+            <form action="{% url 'search' %}" method="get" role="search" class="relative hidden lg:block">
+                <label for="header-q" class="sr-only">{% translate "Tìm kiếm" %}</label>
+                <span class="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 ai-muted">{% include "partials/icon.html" with name="search" cls="size-4" %}</span>
+                <input id="header-q" data-search-shortcut type="search" name="q" value="{{ query|default:'' }}" placeholder="{% translate 'Tìm kiếm' %}…" class="ai-input h-10 w-56 ps-9 pe-16 text-sm">
+                <kbd class="ai-kbd pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 ai-muted">Ctrl K</kbd>
+            </form>
+            <a href="{% url 'search' %}" class="ai-icon-btn lg:hidden" aria-label="{% translate 'Tìm kiếm' %}">{% include "partials/icon.html" with name="search" %}</a>
+            {% language_links as langs %}
+            <nav aria-label="{% translate 'Ngôn ngữ' %}" class="hidden sm:flex">
+                {% for lang in langs %}{% if not lang.active %}<a href="{{ lang.url }}" hreflang="{{ lang.code }}" lang="{{ lang.code }}" data-lang="{{ lang.code }}" class="ai-icon-btn w-auto px-3 text-sm font-semibold">{{ lang.code|upper }}</a>{% endif %}{% endfor %}
+            </nav>
+            {% include "partials/theme_toggle.html" with cls="ai-icon-btn" %}
+            <button type="button" class="ai-icon-btn md:hidden" data-disclosure aria-expanded="false" aria-controls="ai-mobile-nav" aria-label="{% translate 'Mở menu' %}">{% include "partials/icon.html" with name="menu" %}</button>
         </div>
     </div>
-    <nav class="border-t border-white/20" aria-label="{% translate 'Chuyên mục' %}">
-        <ul class="max-w-6xl mx-auto px-4 flex flex-wrap gap-4 py-2 text-sm">
-        {% for cat in current_site.root_page.localized.get_children.live.in_menu %}
-            <li><a class="hover:underline" href="{% pageurl cat %}">{{ cat.title }}</a></li>
-        {% endfor %}
-        </ul>
-    </nav>
+    <div id="ai-mobile-nav" hidden class="border-t ai-border md:hidden">
+        <nav aria-label="{% translate 'Chuyên mục' %}" class="ai-container flex flex-col py-3">
+            {% for cat in home.get_children.live.in_menu %}
+            <a class="ai-mobile-link" href="{% pageurl cat %}"{% if cat.pk == page.pk or cat.pk == parent_pk %} aria-current="page"{% endif %}>{{ cat.title }}</a>
+            {% endfor %}
+            <div class="mt-2 flex gap-2 sm:hidden">
+                {% for lang in langs %}<a href="{{ lang.url }}" hreflang="{{ lang.code }}" lang="{{ lang.code }}" class="ai-tab"{% if lang.active %} aria-current="true"{% endif %}>{{ lang.name }}</a>{% endfor %}
+            </div>
+        </nav>
+    </div>
 </header>
-{% endblock %}
-{% block footer %}
-<footer class="mt-16 bg-[var(--secondary-color)] text-white/80 py-8 text-center text-sm">&copy; {% now "Y" %} {{ current_site.site_name }}</footer>
-{% endblock %}
+{% endwith %}{% endblock %}
+{% block footer %}{% with home=current_site.root_page.localized %}
+<footer class="mt-20 border-t ai-border">
+    <div class="ai-container grid gap-8 py-10 md:grid-cols-[1.4fr_1fr_1fr]">
+        <div>
+            <a href="{% pageurl home %}" class="inline-flex items-center gap-2">
+                <img src="{% static 'site_b/signal-mark-light.svg' %}" alt="" width="32" height="24" class="ai-logo-light h-6 w-auto">
+                <img src="{% static 'site_b/signal-mark-dark.svg' %}" alt="" width="32" height="24" class="ai-logo-dark h-6 w-auto">
+                <span class="font-bold ai-text">{{ current_site.site_name }}</span>
+            </a>
+            {% if home.search_description %}<p class="mt-3 max-w-xs text-sm ai-muted">{{ home.search_description }}</p>{% endif %}
+        </div>
+        <nav aria-label="{% translate 'Khám phá' %}">
+            <h2 class="ai-label ai-muted">{% translate "Khám phá" %}</h2>
+            <ul class="mt-3 grid grid-cols-2 gap-2 text-sm">
+                {% for cat in home.get_children.live.in_menu %}<li><a class="ai-text ai-hover" href="{% pageurl cat %}">{{ cat.title }}</a></li>{% endfor %}
+                <li><a class="ai-text ai-hover" href="{% url 'search' %}">{% translate "Tìm kiếm" %}</a></li>
+            </ul>
+        </nav>
+        <div class="flex flex-col items-start gap-3 text-sm">
+            {% include "partials/theme_toggle.html" with cls="ai-btn-quiet min-h-10 px-3 text-sm" with_label=True icon_cls="size-4" %}
+            {% language_links as langs %}
+            <div class="flex flex-wrap gap-2">{% for lang in langs %}<a href="{{ lang.url }}" hreflang="{{ lang.code }}" lang="{{ lang.code }}" class="ai-tab"{% if lang.active %} aria-current="true"{% endif %}>{{ lang.name }}</a>{% endfor %}</div>
+        </div>
+    </div>
+    <p class="ai-container border-t ai-border py-5 text-xs ai-muted">&copy; {% now "Y" %} {{ current_site.site_name }}</p>
+</footer>
+{% endwith %}{% endblock %}

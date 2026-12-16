@@ -1,27 +1,107 @@
-{% extends "site_b/base.html" %}{% load i18n wagtailcore_tags %}
+{% extends "site_b/base.html" %}{% load static i18n wagtailcore_tags wagtailimages_tags core_tags %}
 {% block content %}
-<div class="max-w-6xl mx-auto px-4 py-8">
-    <h1 class="sr-only">{{ page.title }}</h1>
-    {% if featured_posts %}
-    <section aria-labelledby="featured" class="grid gap-6 md:grid-cols-3 border-b pb-8">
-        <h2 id="featured" class="sr-only">{% translate "Tin nổi bật" %}</h2>
-        <div class="md:col-span-2">{% include "site_b/news/_post_card.html" with post=featured_posts.0 large=True %}</div>
-        <div class="space-y-4">{% for post in featured_posts|slice:"1:" %}{% include "site_b/news/_post_card.html" %}{% endfor %}</div>
-    </section>
-    {% endif %}
-    <div class="grid gap-8 md:grid-cols-4 mt-8">
-        <section class="md:col-span-3 space-y-10">
-        {% for block in category_blocks %}{% if block.posts %}
-            <div>
-                <h2 class="text-xl font-bold border-b-2 border-[var(--primary-color)] pb-1 mb-4"><a href="{% pageurl block.category %}">{{ block.category.title }}</a></h2>
-                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{% for post in block.posts %}{% include "site_b/news/_post_card.html" %}{% endfor %}</div>
+{# Hero: theme artwork as background, copy in its left negative space. #}
+<section class="ai-hero-band">
+    <div class="ai-container">
+        <div class="ai-hero">
+            <div class="ai-hero-copy">
+                <h1 class="ai-hero-title">{{ page.title }}</h1>
+                {% if page.intro %}<div class="rich-text max-w-md text-lg ai-muted">{{ page.intro|richtext }}</div>{% endif %}
+                <div class="mt-8 flex flex-wrap items-center gap-3">
+                    <a href="#latest" class="ai-btn px-6">{% translate "Khám phá tin mới" %} {% include "partials/icon.html" with name="arrow" cls="size-4" %}</a>
+                    {% if category_blocks %}<a href="#sections" class="inline-flex min-h-11 items-center gap-2 px-3 font-semibold ai-text underline decoration-[var(--ai-border)] underline-offset-4 hover:decoration-[var(--ai-blue)]">{% translate "Đọc theo chuyên mục" %}</a>{% endif %}
+                </div>
             </div>
-        {% endif %}{% endfor %}
-        </section>
-        <aside>
-            <h2 class="text-lg font-bold border-b-2 border-[var(--primary-color)] pb-1 mb-4">{% translate "Tin mới nhất" %}</h2>
-            <ol class="space-y-3 text-sm">{% for post in latest_posts %}<li><a class="hover:underline" href="{% pageurl post %}">{{ post.title }}</a></li>{% empty %}<li class="text-gray-500">{% translate "Chưa có bài viết." %}</li>{% endfor %}</ol>
-        </aside>
+        </div>
     </div>
+</section>
+
+{% if not latest_posts %}
+<section class="ai-container mt-10">
+    <div class="ai-card p-6 sm:p-8"><h2 class="ai-serif ai-h2 ai-text">{% translate "Chưa có bài viết." %}</h2></div>
+</section>
+{% endif %}
+
+{# Focus: three entry points (featured posts) on a hairline. #}
+{% if featured_posts %}
+<section aria-labelledby="focus" class="ai-container mt-10">
+    <div class="grid gap-x-8 gap-y-4 border-t ai-border pt-5 lg:grid-cols-[13rem_repeat(3,1fr)]">
+        <h2 id="focus" class="ai-serif ai-h3 ai-text">{% translate "Tiêu điểm" %}</h2>
+        {% for post in featured_posts|slice:":3" %}
+        <a href="{% pageurl post %}" class="group block">
+            <span class="text-[17px] font-semibold leading-snug ai-text ai-hover">{{ post.title }}</span>
+            <span class="ai-label mt-1 block ai-muted">{{ post.get_parent.title }}</span>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+{# Latest news: one lead story and a short ranked list. #}
+{% if latest_posts %}{% with lead=latest_posts.0 %}
+<section id="latest" aria-labelledby="latest-h" class="ai-container mt-16 scroll-mt-24">
+    <div class="mb-6 flex items-baseline justify-between gap-4 border-t ai-border pt-5">
+        <h2 id="latest-h" class="ai-serif ai-h2 ai-text">{% translate "Tin mới nhất" %}</h2>
+    </div>
+    <div class="grid gap-x-10 gap-y-8 lg:grid-cols-[1.5fr_1fr]">
+        <article class="group relative">
+            <div class="aspect-video overflow-hidden rounded-[14px]">{% if lead.feed_image %}{% image lead.feed_image fill-1280x720 format-webp class="ai-img" alt="" fetchpriority="high" %}{% else %}<div class="ai-placeholder"></div>{% endif %}</div>
+            <div class="mt-5">
+                <div class="flex flex-wrap items-center gap-2">
+                    {% if lead.is_featured %}<span class="ai-chip ai-chip-mint">{% translate "Nổi bật" %}</span>{% endif %}
+                    <span class="ai-chip">{{ lead.get_parent.title }}</span>
+                    <span class="ai-label ms-1 ai-muted">{% blocktranslate count n=lead|reading_time %}{{ n }} phút đọc{% plural %}{{ n }} phút đọc{% endblocktranslate %}</span>
+                </div>
+                <h3 class="ai-serif ai-h1 mt-3 max-w-[22ch] ai-text ai-hover"><a href="{% pageurl lead %}" class="ai-stretched">{{ lead.title }}</a></h3>
+                {% if lead.search_description %}<p class="mt-3 max-w-[60ch] text-lg ai-muted">{{ lead.search_description }}</p>{% endif %}
+            </div>
+        </article>
+        <div class="ai-divide divide-y border-y ai-border lg:self-start">
+            {% for post in latest_posts|slice:"1:5" %}{% include "site_b/news/_post_card.html" with variant="rank" %}{% endfor %}
+        </div>
+    </div>
+</section>
+{% endwith %}{% endif %}
+
+{# Signature band: the first section with posts, as a numbered reading order. #}
+{% for block in category_blocks %}{% if forloop.first and block.posts %}{% with cat=block.category first=block.posts.0 %}
+<section aria-labelledby="band" class="ai-band mt-20 py-16 sm:py-20">
+    <div class="ai-container">
+        <div class="grid items-center gap-10 lg:grid-cols-[1fr_1.1fr]">
+            <div>
+                <h2 id="band" class="ai-serif ai-display max-w-[16ch] ai-text">{{ cat.title }}</h2>
+                {% if cat.search_description %}<p class="mt-5 max-w-[52ch] text-lg ai-muted">{{ cat.search_description }}</p>{% elif cat.intro %}<div class="rich-text mt-5 max-w-[52ch] text-lg ai-muted">{{ cat.intro|richtext }}</div>{% endif %}
+                <a href="{% pageurl cat %}" class="ai-btn-signal mt-8">{% translate "Xem chuyên mục" %} {% include "partials/icon.html" with name="arrow" cls="size-4" %}</a>
+            </div>
+            <div class="aspect-[4/3] overflow-hidden rounded-[14px]">{% if first.feed_image %}{% image first.feed_image fill-960x720 format-webp loading="lazy" class="ai-img" alt="" %}{% else %}<div class="ai-placeholder"></div>{% endif %}</div>
+        </div>
+        <ol class="ai-trace mt-14 grid gap-8 md:grid-cols-3">
+            {% for post in block.posts|slice:":3" %}
+            <li class="relative flex gap-4 md:block">
+                <span aria-hidden="true" class="ai-step">{{ forloop.counter }}</span>
+                <a href="{% pageurl post %}" class="group block pt-2 md:mt-4 md:pt-0">
+                    <span class="ai-serif ai-h3 block ai-text ai-hover">{{ post.title }}</span>
+                    <span class="ai-label mt-2 block ai-muted">{% blocktranslate count n=post|reading_time %}{{ n }} phút đọc{% plural %}{{ n }} phút đọc{% endblocktranslate %}</span>
+                </a>
+            </li>
+            {% endfor %}
+        </ol>
+    </div>
+</section>
+{% endwith %}{% endif %}{% endfor %}
+
+{# One block per section. #}
+<div id="sections" class="scroll-mt-24">
+{% for block in category_blocks %}{% if block.posts %}
+<section aria-labelledby="cat-{{ block.category.pk }}" class="ai-container mt-16">
+    <div class="mb-6 flex items-baseline justify-between gap-4 border-t ai-border pt-5">
+        <h2 id="cat-{{ block.category.pk }}" class="ai-serif ai-h2 ai-text">{{ block.category.title }}</h2>
+        <a href="{% pageurl block.category %}" class="ai-link shrink-0 text-sm">{% translate "Xem tất cả" %}</a>
+    </div>
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {% for post in block.posts %}{% include "site_b/news/_post_card.html" with variant="card" cat_title=block.category.title %}{% endfor %}
+    </div>
+</section>
+{% endif %}{% endfor %}
 </div>
 {% endblock %}

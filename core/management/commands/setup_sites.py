@@ -15,6 +15,8 @@ from core.models import Genre, ThemeSettings
 from news.models import CategoryPage, NewsHomePage, PostPage
 from novels.models import BlogHomePage, NovelGenre, NovelIndexPage, NovelPage, ReviewPage
 
+THEME_COLOURS = {"site_a": ("#b8893c", "#172a58"), "site_b": ("#3658d8", "#1f2b37")}
+
 GENRES = [
     ("tien-hiep", "Tiên hiệp", "Xianxia"),
     ("ngon-tinh", "Ngôn tình", "Romance"),
@@ -96,7 +98,7 @@ class Command(BaseCommand):
     def ensure_site_a(self, root, genres):
         home = self.child(root, BlogHomePage, "site-a-home", title="Review truyện",
                           intro="<p>Blog review truyện theo từng kỳ.</p>")
-        index = self.child(home, NovelIndexPage, "truyen", title="Danh sách truyện")
+        index = self.child(home, NovelIndexPage, "truyen", title="Danh sách truyện", show_in_menus=True)
         novel = self.child(
             index, NovelPage, "truyen-mau", title="Truyện mẫu", original_title="Sample Novel",
             novel_author="Tác giả A", status=NovelPage.STATUS_ONGOING, total_chapters=200, overall_score=8,
@@ -138,8 +140,8 @@ class Command(BaseCommand):
         theme = ThemeSettings.for_site(site)
         if not theme.template_set:
             theme.template_set = template_set
-            if template_set == "site_b":
-                theme.primary_color, theme.secondary_color = "#b91c1c", "#111827"
+            # Accent colours of the two designs: Aurora gold (A) and AITECH24H action blue (B).
+            theme.primary_color, theme.secondary_color = THEME_COLOURS.get(template_set, ("#1d4ed8", "#0f172a"))
             theme.save()
         self.stdout.write(f"Site {hostname}:{self.port} -> {root_page.title} ({template_set})")
         return site

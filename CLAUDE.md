@@ -21,6 +21,7 @@ minor or major upgrade.
 | `news/` | Site B `domainb.com`: NewsHomePage → CategoryPage → PostPage |
 | `templates/partials/` | `skeleton.html` (HTML shell), head meta, hreflang, theme vars, switcher, `blocks/` |
 | `templates/{site_a,site_b,default}/` | per-site template sets, `default/` is the fallback |
+| `core/static/css/theme-{aurora,aitech}.css` | site A "Aurora" and site B "AITECH24H" designs (ported from cms_local `web-template/`): plain CSS in `@layer components`, so they work with the dev Tailwind CDN too; theme art in `core/static/site_{a,b}/` |
 | `tailwind/input.css` | Tailwind v4, built by the standalone CLI in the Dockerfile, scans `templates/` only |
 | `locale/{vi,en}/` | `.po` files; msgids are Vietnamese |
 | `scripts/` | backup/restore, `cloudflare-ips.sh` (DOCKER-USER), `fill_en_po.py` |
@@ -50,6 +51,7 @@ Migrations are never run automatically on container start.
   - Translatable snippets use `TranslatableMixin`. Don't use tags for things that need translating.
 - **Page tree:** set `parent_page_types` / `subpage_types` on every new page type.
 - **UI strings:** wrap them in `{% translate %}` / `{% blocktranslate %}` with Vietnamese source text. Add the English text to `scripts/fill_en_po.py`, then run makemessages → fill_en_po → compilemessages.
+- **Light/dark:** `partials/theme_init.html` sets `.dark` on `<html>` before paint; `site.js` toggles it and saves it in localStorage. Style dark mode with the `.dark` tokens in the theme CSS, not with Tailwind `dark:` (that variant follows the OS only).
 - **Theme colours:** always validate with `hex_color_validator` (`^#[0-9A-Fa-f]{6}$`), because the values are injected into CSS.
 - **Security headers:**
   - Set them only in Django (`production.py`), never in Traefik or Cloudflare.

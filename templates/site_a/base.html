@@ -1,21 +1,84 @@
-{% extends "partials/skeleton.html" %}{% load i18n wagtailcore_tags wagtailimages_tags %}
-{% block body_class %}site-a min-h-screen bg-[var(--background-color)] text-gray-900 font-serif{% endblock %}
-{% block navbar %}
-<header class="border-b border-gray-200 bg-white/90 backdrop-blur">
-    <div class="max-w-3xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
-        <a href="{% pageurl current_site.root_page.localized %}" class="flex items-center gap-2 text-xl font-bold text-[var(--secondary-color)]">
-            {% with logo=settings.core.ThemeSettings.logo %}{% if logo %}{% image logo height-40 format-webp %}{% endif %}{% endwith %}
-            <span>{{ current_site.site_name|default:"Novel Reviews" }}</span>
+{% extends "partials/skeleton.html" %}{% load static i18n wagtailcore_tags wagtailimages_tags core_tags %}
+{# Site A — AURORA celestial editorial design (core/static/css/theme-aurora.css). #}
+{% block theme_head %}
+    <link rel="icon" type="image/svg+xml" href="{% static 'site_a/favicon.svg' %}">
+    <meta name="theme-color" content="#fffdf8" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#071124" media="(prefers-color-scheme: dark)">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Manrope:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="{% static 'css/theme-aurora.css' %}">
+    {% if settings.core.ThemeSettings.background_image %}<style>body.site-a { --au-custom-art: var(--background-image); }</style>{% endif %}
+    {% include "partials/theme_init.html" %}
+{% endblock %}
+{% block body_class %}site-a min-h-screen{% endblock %}
+{% block navbar %}{% with home=current_site.root_page.localized parent_pk=page.get_parent.pk %}
+<header class="au-header" data-scroll-header>
+    <div class="au-container flex h-[4.5rem] items-center gap-4">
+        <a href="{% pageurl home %}" class="group inline-flex shrink-0 items-center gap-1.5" aria-label="{{ current_site.site_name }}">
+            {% with logo=settings.core.ThemeSettings.logo %}{% if logo %}{% image logo height-40 format-webp class="h-9 w-auto" alt="" %}{% endif %}{% endwith %}
+            <span class="au-logo">{{ current_site.site_name|default:"Aurora" }}</span>
+            <span class="au-gold -translate-y-3 transition group-hover:rotate-45">{% include "partials/icon.html" with name="star" cls="size-3.5" %}</span>
         </a>
-        <div class="flex items-center gap-3 font-sans">
-            {% include "partials/search_form.html" %}
-            {% include "partials/language_switcher.html" %}
+        <nav aria-label="{% translate 'Điều hướng chính' %}" class="mx-auto hidden items-center gap-7 lg:flex">
+            <a class="au-nav-link" href="{% pageurl home %}"{% if page.pk == home.pk %} aria-current="page"{% endif %}>{% translate "Trang chủ" %}</a>
+            {% for item in home.get_children.live.in_menu %}
+            <a class="au-nav-link" href="{% pageurl item %}"{% if item.pk == page.pk or item.pk == parent_pk %} aria-current="page"{% endif %}>{{ item.title }}</a>
+            {% endfor %}
+        </nav>
+        <div class="ms-auto flex items-center gap-2 lg:ms-0">
+            <button type="button" class="au-icon-btn" data-disclosure aria-expanded="false" aria-controls="au-search" aria-label="{% translate 'Tìm kiếm' %}" title="{% translate 'Tìm kiếm' %} (Ctrl K)">{% include "partials/icon.html" with name="search" stroke="1.5" %}</button>
+            {% include "partials/theme_toggle.html" with cls="au-icon-btn" %}
+            {% language_links as langs %}
+            {% for lang in langs %}{% if not lang.active %}<a href="{{ lang.url }}" hreflang="{{ lang.code }}" lang="{{ lang.code }}" data-lang="{{ lang.code }}" class="au-icon-btn hidden text-xs font-bold sm:inline-grid">{{ lang.code|upper }}</a>{% endif %}{% endfor %}
+            <button type="button" class="au-icon-btn lg:hidden" data-disclosure aria-expanded="false" aria-controls="au-mobile-nav" aria-label="{% translate 'Mở menu' %}">{% include "partials/icon.html" with name="menu" stroke="1.5" %}</button>
         </div>
     </div>
+    <div id="au-search" data-search-panel hidden class="au-container pb-4">
+        <form action="{% url 'search' %}" method="get" role="search" class="au-glass mx-auto flex max-w-xl gap-2 p-2">
+            <label for="header-q" class="sr-only">{% translate "Tìm kiếm" %}</label>
+            <input id="header-q" data-search-shortcut type="search" name="q" value="{{ query|default:'' }}" placeholder="{% translate 'Tìm truyện, kỳ review…' %}" class="au-input min-w-0 flex-1">
+            <button type="submit" class="au-btn min-h-11 px-5">{% translate "Tìm" %}</button>
+        </form>
+    </div>
+    <div id="au-mobile-nav" hidden class="lg:hidden">
+        <nav aria-label="{% translate 'Điều hướng chính' %}" class="au-glass au-rise mx-4 mb-4 flex flex-col gap-1 p-3">
+            <a class="au-mobile-link" href="{% pageurl home %}"{% if page.pk == home.pk %} aria-current="page"{% endif %}>{% translate "Trang chủ" %}</a>
+            {% for item in home.get_children.live.in_menu %}
+            <a class="au-mobile-link" href="{% pageurl item %}"{% if item.pk == page.pk or item.pk == parent_pk %} aria-current="page"{% endif %}>{{ item.title }}</a>
+            {% endfor %}
+            <div class="mt-2 flex gap-2 px-1 sm:hidden">
+                {% for lang in langs %}<a href="{{ lang.url }}" hreflang="{{ lang.code }}" lang="{{ lang.code }}" class="au-pill-btn"{% if lang.active %} aria-current="true"{% endif %}>{{ lang.name }}</a>{% endfor %}
+            </div>
+        </nav>
+    </div>
 </header>
-{% endblock %}
-{% block footer %}
-<footer class="mt-16 border-t border-gray-200 py-8 text-center text-sm text-gray-500 font-sans">
-    <p>&copy; {% now "Y" %} {{ current_site.site_name }} · <a class="underline" href="{% pageurl current_site.root_page.localized %}feed/">RSS</a></p>
+{% endwith %}{% endblock %}
+{% block footer %}{% with home=current_site.root_page.localized %}
+<footer class="relative mt-24 overflow-hidden border-t au-line bg-[var(--au-surface)] backdrop-blur-md">
+    <div class="au-silk-line absolute inset-x-0 top-0"></div>
+    <div class="au-container relative grid gap-10 py-14 md:grid-cols-[1.3fr_1fr_1fr]">
+        <div>
+            <a href="{% pageurl home %}" class="group inline-flex items-center gap-1.5"><span class="au-logo">{{ current_site.site_name }}</span><span class="au-gold -translate-y-3">{% include "partials/icon.html" with name="star" cls="size-3.5" %}</span></a>
+            {% if home.search_description %}<p class="mt-3 max-w-xs text-sm au-muted">{{ home.search_description }}</p>{% endif %}
+        </div>
+        <nav aria-label="{% translate 'Khám phá' %}">
+            <h2 class="au-serif text-xl au-ink">{% translate "Khám phá" %}</h2>
+            <ul class="mt-3 grid grid-cols-2 gap-2 text-sm">
+                <li><a class="au-ink-soft au-hover transition" href="{% pageurl home %}">{% translate "Trang chủ" %}</a></li>
+                {% for item in home.get_children.live.in_menu %}<li><a class="au-ink-soft au-hover transition" href="{% pageurl item %}">{{ item.title }}</a></li>{% endfor %}
+                <li><a class="au-ink-soft au-hover transition" href="{% url 'search' %}">{% translate "Tìm kiếm" %}</a></li>
+            </ul>
+        </nav>
+        <div>
+            <h2 class="au-serif text-xl au-ink">{% translate "Theo dõi" %}</h2>
+            <div class="mt-3 flex flex-wrap items-center gap-2">
+                <a class="au-pill-btn" href="{% pageurl home %}feed/">{% include "partials/icon.html" with name="rss" cls="size-4" %} RSS</a>
+                {% language_links as langs %}
+                {% for lang in langs %}<a href="{{ lang.url }}" hreflang="{{ lang.code }}" lang="{{ lang.code }}" class="au-pill-btn"{% if lang.active %} aria-current="true"{% endif %}>{{ lang.name }}</a>{% endfor %}
+            </div>
+        </div>
+    </div>
+    <p class="relative border-t au-line py-5 text-center text-xs au-muted">&copy; {% now "Y" %} {{ current_site.site_name }}</p>
 </footer>
-{% endblock %}
+{% endwith %}{% endblock %}

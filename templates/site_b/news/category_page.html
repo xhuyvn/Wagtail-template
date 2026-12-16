@@ -1,16 +1,46 @@
 {% extends "site_b/base.html" %}{% load i18n wagtailcore_tags %}
 {% block content %}
-<div class="max-w-6xl mx-auto px-4 py-8">
-    {% include "partials/breadcrumb.html" %}
-    <h1 class="text-3xl font-black border-b-4 border-[var(--primary-color)] pb-2">{{ page.title }}</h1>
-    {% if featured_posts %}
-    <section class="grid gap-6 md:grid-cols-3 mt-6 pb-6 border-b">
-        {% for post in featured_posts %}{% include "site_b/news/_post_card.html" with large=forloop.first %}{% endfor %}
-    </section>
+<section class="relative overflow-hidden">
+    <div class="ai-container relative pt-6 pb-8">
+        {% include "site_b/news/_breadcrumb.html" %}
+        <h1 class="ai-serif ai-display mt-4 ai-text">{{ page.title }}</h1>
+        {% if page.intro %}<div class="rich-text mt-3 max-w-xl text-lg ai-muted">{{ page.intro|richtext }}</div>{% elif page.search_description %}<p class="mt-3 max-w-xl text-lg ai-muted">{{ page.search_description }}</p>{% endif %}
+    </div>
+</section>
+
+<div class="ai-container">
+    {% if categories|length > 1 %}
+    <nav aria-label="{% translate 'Chuyên mục' %}" class="ai-card p-3">
+        <div class="ai-scroll-x -mx-3 flex gap-2 px-3 lg:mx-0 lg:flex-wrap lg:px-0">
+            {% for cat in categories %}<a class="ai-tab" href="{% pageurl cat %}"{% if cat.pk == page.pk %} aria-current="page"{% endif %}>{{ cat.title }}</a>{% endfor %}
+        </div>
+    </nav>
     {% endif %}
-    <section class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4 mt-6">
-        {% for post in posts %}{% include "site_b/news/_post_card.html" %}{% empty %}<p class="text-gray-500">{% translate "Chưa có bài viết." %}</p>{% endfor %}
-    </section>
-    {% include "partials/pagination.html" with items=posts %}
+
+    {% if featured_posts %}
+    <div class="mt-5 grid gap-5 lg:grid-cols-[1fr_300px]">
+        {% include "site_b/news/_post_card.html" with post=featured_posts.0 variant="feature" cat_title=page.title %}
+        {% if latest_posts %}
+        <aside aria-labelledby="trending" class="ai-card p-4">
+            <h2 id="trending" class="ai-serif text-xl ai-text">{% translate "Tin mới nhất" %}</h2>
+            <div class="ai-divide divide-y">{% for post in latest_posts %}{% include "site_b/news/_post_card.html" with variant="rank" %}{% endfor %}</div>
+        </aside>
+        {% endif %}
+    </div>
+    {% if featured_posts|length > 1 %}
+    <div class="mt-5 grid gap-5 md:grid-cols-2">
+        {% for post in featured_posts|slice:"1:" %}{% include "site_b/news/_post_card.html" with variant="side" cat_title=page.title %}{% endfor %}
+    </div>
+    {% endif %}
+    {% endif %}
+
+    {% if posts %}
+    <div class="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {% for post in posts %}{% include "site_b/news/_post_card.html" with variant="card" cat_title=page.title %}{% endfor %}
+    </div>
+    {% elif not featured_posts %}
+    <div class="ai-card mt-5 p-10 text-center"><p class="ai-muted">{% translate "Chưa có bài viết." %}</p></div>
+    {% endif %}
+    {% include "site_b/news/_pagination.html" with items=posts %}
 </div>
 {% endblock %}

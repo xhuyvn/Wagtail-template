@@ -90,7 +90,14 @@ class BlogHomePage(SiteTemplateMixin, SeoMixin, RoutablePageMixin, Page):
         context = super().get_context(request, *args, **kwargs)
         context["latest_reviews"] = self.latest_reviews()
         context["novel_index"] = NovelIndexPage.objects.live().child_of(self).first()
+        context["novels"] = self.latest_novels()
         return context
+
+    def latest_novels(self, limit=8):
+        return (
+            NovelPage.objects.live().public().descendant_of(self)
+            .select_related("cover").order_by("-last_published_at")[:limit]
+        )
 
     @path("feed/")
     def site_feed(self, request):
@@ -413,6 +420,11 @@ class ReviewPage(SiteTemplateMixin, SeoMixin, Page):
 
     def get_og_image(self):
         return self.og_image or self.cover_override or self.novel.cover
+
+    @property
+    def card_image(self):
+        """Image for listing cards: the episode's own picture, else the novel cover."""
+        return self.cover_override or self.get_parent().specific.cover
 
     def get_json_ld(self, request):
         novel = self.novel

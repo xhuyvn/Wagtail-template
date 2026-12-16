@@ -4,7 +4,7 @@ from django import template
 from django.conf import settings
 from django.core.serializers.json import DjangoJSONEncoder
 from django.urls import translate_url
-from django.utils.html import _json_script_escapes
+from django.utils.html import _json_script_escapes, strip_tags
 from django.utils.safestring import mark_safe
 from django.utils.translation import get_language
 from wagtail.models import Locale, Page, Site
@@ -99,3 +99,48 @@ def json_ld(context, obj=None):
 @register.filter
 def range_to(start, end):
     return range(start, end + 1)
+
+
+WORDS_PER_MINUTE = 220
+
+
+def _stream_text(data):
+    """All text inside StreamField raw data (block values, nested structs and lists)."""
+    if isinstance(data, str):
+        yield data
+    elif isinstance(data, dict):
+        # A stream child is {"type", "value", "id"}; only its value holds content.
+        if "type" in data and "value" in data:
+            yield from _stream_text(data["value"])
+        else:
+            for value in data.values():
+                yield from _stream_text(value)
+    elif isinstance(data, (list, tuple)):
+        for item in data:
+            yield from _stream_text(item)
+
+
+@register.filter
+def reading_time(page):
+    """Estimated minutes to read a page's `body` StreamField (at least 1).
+
+    Reads the raw JSON, so nothing is rendered: cheap enough for listing cards.
+    """
+    body = getattr(page, "body", None)
+    raw = getattr(body, "raw_data", None)
+    if raw is None:
+        return 1
+    text = strip_tags(" ".join(_stream_text(list(raw))))
+    words = len(text.split())
+    return max(1, round(words / WORDS_PER_MINUTE))
+
+
+@register.filter
+def initials(name):
+    """'Nguyễn Văn An' -> 'NA' (avatar placeholder, no photo needed)."""
+    parts = str(name or "").split()
+    if not parts:
+        return ""
+    if len(parts) == 1:
+        return parts[0][:2].upper()
+    return (parts[0][0] + parts[-1][0]).upper()
