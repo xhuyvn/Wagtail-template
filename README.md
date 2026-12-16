@@ -167,6 +167,24 @@ python manage.py runserver
 
 Thêm vào `/etc/hosts`: `127.0.0.1 domaina.com domainb.com`, rồi mở `http://domaina.com:8000/`, `http://domainb.com:8000/en/`, admin `http://domaina.com:8000/quan-tri-he-thong/`.
 
+### Chạy bằng Docker trên máy local (không cần Traefik)
+
+`docker-compose.local.yml` là lớp phủ chỉ dùng ở local: publish web và Postgres ra `127.0.0.1`, tự tạo network thay cho `traefik_proxy` external, thêm volume `media`. `.env.local.example` bật nó qua `COMPOSE_FILE`, dùng `config.settings.dev` (không redirect HTTPS), `USE_R2=False` và tên miền `*.localhost` (trình duyệt tự trỏ về 127.0.0.1, không cần sửa file hosts).
+
+```bash
+cp .env.local.example .env
+docker compose build
+docker compose up -d db redis
+docker compose run --rm web python manage.py migrate
+docker compose run --rm web python manage.py setup_sites --port 8580
+docker compose run --rm web python manage.py createsuperuser
+docker compose up -d web
+```
+
+Mở `http://domaina.localhost:8580/`, `http://domainb.localhost:8580/en/`, admin `http://domaina.localhost:8580/quan-tri-he-thong/`. Postgres cho DBeaver/pgAdmin: `127.0.0.1:15432`.
+
+Đổi port nếu máy đã dùng: sửa `LOCAL_WEB_PORT` / `LOCAL_DB_PORT` trong `.env`, sửa port trong `CSRF_TRUSTED_ORIGINS` và `WAGTAILADMIN_BASE_URL`, rồi chạy lại `setup_sites --port <LOCAL_WEB_PORT>`. Kiểm tra port trống (PowerShell): `Get-NetTCPConnection -State Listen -LocalPort 8580` (không in gì là trống).
+
 ### Production (VPS)
 
 ```bash

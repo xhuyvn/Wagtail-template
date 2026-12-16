@@ -59,6 +59,7 @@ RUN SECRET_KEY=build-only-not-secret \
     && SECRET_KEY=build-only-not-secret DATABASE_URL=sqlite:////tmp/build.sqlite3 USE_R2=False \
     python manage.py collectstatic --noinput \
     && rm -f /tmp/build.sqlite3 \
+    && mkdir -p /app/media \
     && chown -R app:app /app
 
 USER app

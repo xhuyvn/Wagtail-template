@@ -1,0 +1,39 @@
+# Local-only overlay: run the stack on a dev machine WITHOUT Traefik.
+# Never used in production. Enabled by COMPOSE_FILE in .env (see .env.local.example):
+#
+#   cp .env.local.example .env
+#   docker compose build
+#   docker compose up -d db redis
+#   docker compose run --rm web python manage.py migrate
+#   docker compose run --rm web python manage.py setup_sites --port 8580   # = LOCAL_WEB_PORT
+#   docker compose run --rm web python manage.py createsuperuser
+#   docker compose up -d web
+#
+# Every port is bound to 127.0.0.1 only, so nothing is reachable from the LAN.
+
+services:
+  web:
+    ports:
+      - "127.0.0.1:${LOCAL_WEB_PORT:-8580}:8000"
+    volumes:
+      # Uploads (USE_R2=False) survive `docker compose build` / container re-creation.
+      - media:/app/media
+
+  db:
+    # "internal" is an internal network, where published ports do not work, so the
+    # database also joins the (local, non-internal) proxy network to be reachable
+    # from a GUI client on the host.
+    networks:
+      - internal
+      - traefik_proxy
+    ports:
+      - "127.0.0.1:${LOCAL_DB_PORT:-15432}:5432"
+
+volumes:
+  media:
+
+networks:
+  # Locally there is no Traefik: Compose creates this network itself instead of
+  # requiring an existing external one. Its name comes from TRAEFIK_NETWORK.
+  traefik_proxy:
+    external: false
