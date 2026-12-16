@@ -1,37 +1,40 @@
-{% extends "site_a/base.html" %}{% load i18n wagtailcore_tags wagtailimages_tags %}
+{% extends "site_a/base.html" %}{% load i18n wagtailcore_tags %}
 {% block content %}
-<section class="max-w-5xl mx-auto px-4 py-10">
-    <h1 class="text-3xl font-bold text-[var(--secondary-color)]">{{ page.title }}</h1>
-    {% if page.intro %}<div class="rich-text mt-2">{{ page.intro|richtext }}</div>{% endif %}
-    <form method="get" class="mt-6 flex flex-wrap gap-3 font-sans text-sm">
-        <label>{% translate "Thể loại" %}
-            <select name="genre" class="border rounded px-2 py-1" onchange="this.form.submit()">
-                <option value="">{% translate "Tất cả" %}</option>
-                {% for genre in genres %}<option value="{{ genre.slug }}" {% if genre.slug == current_genre %}selected{% endif %}>{{ genre.name }}</option>{% endfor %}
-            </select>
-        </label>
-        <label>{% translate "Trạng thái" %}
-            <select name="status" class="border rounded px-2 py-1" onchange="this.form.submit()">
-                <option value="">{% translate "Tất cả" %}</option>
-                {% for value, label in status_choices %}<option value="{{ value }}" {% if value == current_status %}selected{% endif %}>{{ label }}</option>{% endfor %}
-            </select>
-        </label>
-        <noscript><button type="submit" class="border rounded px-2">{% translate "Lọc" %}</button></noscript>
-    </form>
-    <ul class="mt-8 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-6">
+<section class="au-container mt-2">
+    <div class="au-glass au-corners relative min-h-[300px] overflow-hidden rounded-[30px] sm:min-h-[340px]">
+        <div aria-hidden="true" class="au-hero-art"></div>
+        <div aria-hidden="true" class="au-hero-fade"></div>
+        <div aria-hidden="true" class="au-hero-veil"></div>
+        <canvas class="au-particles" data-particles="18" aria-hidden="true"></canvas>
+        <div class="au-rise relative flex min-h-[300px] max-w-xl flex-col justify-center p-6 sm:min-h-[340px] sm:p-10">
+            {% include "site_a/novels/_breadcrumb.html" %}
+            <h1 class="au-serif au-display mt-3 au-ink">{{ page.title }}</h1>
+            {% if page.intro %}<div class="rich-text mt-3 max-w-md text-base au-ink-soft sm:text-lg">{{ page.intro|richtext }}</div>{% endif %}
+        </div>
+    </div>
+</section>
+
+<div class="au-container mt-8">
+    {# Filters are plain links (no JS needed); each keeps the other filter. #}
+    <div class="au-glass flex flex-col gap-3 p-4 lg:flex-row lg:items-center lg:justify-between" role="group" aria-label="{% translate 'Lọc' %}">
+        <div class="flex flex-wrap items-center gap-2">
+            <span class="au-eyebrow me-1">{% translate "Thể loại" %}</span>
+            <a class="au-pill-btn" href="?{% if current_status %}status={{ current_status|urlencode }}{% endif %}"{% if not current_genre %} aria-current="true"{% endif %}>{% translate "Tất cả" %}</a>
+            {% for genre in genres %}<a class="au-pill-btn" href="?genre={{ genre.slug|urlencode }}{% if current_status %}&amp;status={{ current_status|urlencode }}{% endif %}"{% if genre.slug == current_genre %} aria-current="true"{% endif %}>{{ genre.name }}</a>{% endfor %}
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            <span class="au-eyebrow me-1">{% translate "Trạng thái" %}</span>
+            <a class="au-pill-btn" href="?{% if current_genre %}genre={{ current_genre|urlencode }}{% endif %}"{% if not current_status %} aria-current="true"{% endif %}>{% translate "Tất cả" %}</a>
+            {% for value, label in status_choices %}<a class="au-pill-btn" href="?status={{ value }}{% if current_genre %}&amp;genre={{ current_genre|urlencode }}{% endif %}"{% if value == current_status %} aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}
+        </div>
+    </div>
+
+    <ul class="mt-8 grid grid-cols-2 gap-5 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
     {% for novel in novels %}
-        <li>
-            <a href="{% pageurl novel %}" class="group block">
-                <div class="aspect-[2/3] overflow-hidden rounded bg-gray-100">
-                    {% if novel.cover %}{% image novel.cover fill-400x600 format-webp loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition" %}{% endif %}
-                </div>
-                <h2 class="mt-2 font-semibold group-hover:underline">{{ novel.title }}</h2>
-                <p class="text-xs text-gray-500 font-sans">{{ novel.get_status_display }}</p>
-            </a>
-        </li>
+        <li>{% include "site_a/novels/_novel_card.html" %}</li>
     {% empty %}
-        <li class="col-span-full text-gray-500">{% translate "Không có truyện nào." %}</li>
+        <li class="au-glass col-span-full p-8 text-center au-muted">{% translate "Không có truyện nào." %}</li>
     {% endfor %}
     </ul>
-</section>
+</div>
 {% endblock %}

@@ -114,7 +114,7 @@ def test_color_validator_accepts_hex():
 
 def test_css_variables_rendered(client_a):
     html = client_a.get("/").content.decode()
-    assert "--primary-color: #1d4ed8;" in html
+    assert "--primary-color: #b8893c;" in html  # Aurora gold, set by setup_sites
 
 
 # --- Review pages --------------------------------------------------------------------
@@ -170,8 +170,9 @@ def test_toc_and_episode_navigation_order(client_a, novel):
     assert positions == sorted(positions)
 
     html = client_a.get("/truyen/truyen-mau/ky-3/").content.decode()
-    assert 'rel="prev" class="hover:underline" href="/truyen/truyen-mau/ky-2/"' in html
-    assert 'rel="next" class="hover:underline" href="/truyen/truyen-mau/ky-4/"' in html
+    nav = html[html.index('data-testid="episode-nav"'):]
+    assert re.search(r'rel="prev"[^>]*href="/truyen/truyen-mau/ky-2/"', nav)
+    assert re.search(r'rel="next"[^>]*href="/truyen/truyen-mau/ky-4/"', nav)
     assert "Truyện mẫu — Kỳ 3 (chương 30–39)" in html
 
 

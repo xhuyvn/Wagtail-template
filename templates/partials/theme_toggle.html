@@ -1,0 +1,7 @@
+{% load i18n %}{# Theme switch. Both icons are rendered; CSS shows the one for the current theme. #}
+<button type="button" data-theme-toggle class="theme-toggle {{ cls|default:'' }}"
+        aria-label="{% translate 'Đổi giao diện sáng/tối' %}" title="{% translate 'Đổi giao diện sáng/tối' %}">
+    <span class="theme-toggle__dark">{% include "partials/icon.html" with name="moon" cls=icon_cls|default:"size-5" %}</span>
+    <span class="theme-toggle__light">{% include "partials/icon.html" with name="sun" cls=icon_cls|default:"size-5" %}</span>
+    {% if with_label %}<span class="theme-toggle__dark">{% translate "Giao diện tối" %}</span><span class="theme-toggle__light">{% translate "Giao diện sáng" %}</span>{% endif %}
+</button>

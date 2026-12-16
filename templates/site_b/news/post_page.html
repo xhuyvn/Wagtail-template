@@ -1,16 +1,66 @@
-{% extends "site_b/base.html" %}{% load i18n wagtailcore_tags wagtailimages_tags wagtail_cache %}{% get_current_language as LANGUAGE_CODE %}
+{% extends "site_b/base.html" %}{% load i18n wagtailcore_tags wagtailimages_tags wagtail_cache core_tags %}{% get_current_language as LANGUAGE_CODE %}
 {% block content %}
-<div class="max-w-6xl mx-auto px-4 py-8 grid gap-10 md:grid-cols-3">
-    <article class="md:col-span-2">
-        {% include "partials/breadcrumb.html" %}
-        <h1 class="text-3xl md:text-4xl font-black leading-tight">{{ page.title }}</h1>
-        <p class="mt-2 text-sm text-gray-500">{{ page.date|date:"DATE_FORMAT" }}{% if page.author %} · {{ page.author.name }}{% endif %} · <a class="underline" href="{% pageurl category %}">{{ category.title }}</a></p>
-        {% if page.feed_image %}<figure class="mt-6">{% image page.feed_image width-1200 format-webp class="w-full" %}</figure>{% endif %}
-        {% wagtailpagecache 600 "post-body" LANGUAGE_CODE %}
-            <div class="mt-6">{% include "partials/streamfield.html" with body=page.body %}</div>
-        {% endwagtailpagecache %}
-        {% with tags=page.tags.all %}{% if tags %}<ul class="mt-8 flex flex-wrap gap-2 text-xs">{% for tag in tags %}<li class="px-2 py-1 rounded bg-gray-100">#{{ tag }}</li>{% endfor %}</ul>{% endif %}{% endwith %}
-    </article>
-    <aside>{% include "partials/related.html" %}</aside>
-</div>
+<article>
+    <header class="ai-container grid items-center gap-8 pt-6 lg:grid-cols-[1fr_1.1fr]">
+        <div>
+            {% include "site_b/news/_breadcrumb.html" %}
+            <div class="mt-5 flex flex-wrap items-center gap-2">
+                <a href="{% pageurl category %}" class="ai-chip">{{ category.title }}</a>
+                {% if page.is_featured %}<span class="ai-chip ai-chip-mint">{% translate "Nổi bật" %}</span>{% endif %}
+            </div>
+            <h1 class="ai-serif ai-h1 mt-4 ai-text">{{ page.title }}</h1>
+            {% if page.search_description %}<p class="mt-4 text-lg ai-muted">{{ page.search_description }}</p>{% endif %}
+            {% include "site_b/news/_byline.html" with post=page cls="mt-6" %}
+        </div>
+        {% if page.feed_image %}
+        <figure>
+            <div class="aspect-video overflow-hidden rounded-[14px] border ai-border">{% image page.feed_image fill-1280x720 format-webp class="ai-img" fetchpriority="high" %}</div>
+        </figure>
+        {% endif %}
+    </header>
+
+    <div class="ai-container mt-10 border-t ai-border pt-8">
+        <div class="grid gap-10 lg:grid-cols-[200px_minmax(0,1fr)] xl:grid-cols-[200px_minmax(0,1fr)_260px]">
+            <aside>
+                <nav data-toc hidden aria-label="{% translate 'Mục lục' %}" class="ai-toc lg:sticky lg:top-24">
+                    <h2 class="ai-label ai-muted">{% translate "Mục lục" %}</h2>
+                    <ol class="mt-2 border-s ai-border"></ol>
+                </nav>
+            </aside>
+
+            <div class="min-w-0">
+                <div class="ai-prose" data-toc-source>
+                {% wagtailpagecache 600 "post-body" LANGUAGE_CODE %}
+                    {% include "partials/streamfield.html" with body=page.body %}
+                {% endwagtailpagecache %}
+                </div>
+                {% with tags=page.tags.all %}{% if tags %}
+                <ul class="mt-10 flex max-w-[70ch] flex-wrap gap-2 border-t ai-border pt-6">{% for tag in tags %}<li class="ai-chip">#{{ tag }}</li>{% endfor %}</ul>
+                {% endif %}{% endwith %}
+                {% if page.author.bio %}
+                <aside aria-labelledby="bio" class="ai-card mt-10 flex max-w-[70ch] gap-4 p-5">
+                    <span aria-hidden="true" class="ai-avatar size-14 text-lg">{{ page.author.name|initials }}</span>
+                    <div>
+                        <h2 id="bio" class="ai-label ai-muted">{% translate "Về tác giả" %}</h2>
+                        <p class="mt-1 text-lg font-semibold ai-text">{{ page.author.name }}</p>
+                        <p class="text-sm ai-muted">{{ page.author.bio }}</p>
+                    </div>
+                </aside>
+                {% endif %}
+            </div>
+
+            {% if related %}
+            <aside aria-labelledby="related" class="lg:col-span-2 lg:border-t lg:pt-8 ai-border xl:col-span-1 xl:border-t-0 xl:pt-0">
+                <div class="flex items-baseline justify-between gap-4">
+                    <h2 id="related" class="ai-serif ai-h3 ai-text">{% translate "Bài liên quan" %}</h2>
+                    <a href="{% pageurl category %}" class="ai-link text-sm">{% translate "Xem tất cả" %}</a>
+                </div>
+                <div class="mt-4 grid gap-5 sm:grid-cols-2 xl:grid-cols-1">
+                    {% for post in related %}{% include "site_b/news/_post_card.html" with variant="card" %}{% endfor %}
+                </div>
+            </aside>
+            {% endif %}
+        </div>
+    </div>
+</article>
 {% endblock %}

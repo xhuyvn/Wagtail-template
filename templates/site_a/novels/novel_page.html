@@ -1,49 +1,73 @@
 {% extends "site_a/base.html" %}{% load i18n wagtailcore_tags wagtailimages_tags %}
 {% block extra_head %}<link rel="alternate" type="application/rss+xml" title="{{ page.title }} RSS" href="{% pageurl page %}feed/">{% endblock %}
 {% block content %}
-<article class="max-w-3xl mx-auto px-4 py-10">
-    {% include "partials/breadcrumb.html" %}
-    <div class="flex flex-col sm:flex-row gap-6">
-        {% if page.cover %}<div class="shrink-0 w-40">{% image page.cover fill-320x480 format-webp class="rounded shadow" %}</div>{% endif %}
-        <div>
-            <h1 class="text-3xl font-bold text-[var(--secondary-color)]">{{ page.title }}</h1>
-            {% if page.original_title %}<p class="text-gray-500 italic" lang="">{{ page.original_title }}</p>{% endif %}
-            <dl class="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm font-sans">
-                {% if page.novel_author %}<dt class="text-gray-500">{% translate "Tác giả" %}</dt><dd>{{ page.novel_author }}</dd>{% endif %}
-                {% if genres %}<dt class="text-gray-500">{% translate "Thể loại" %}</dt><dd>{% for g in genres %}{{ g.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</dd>{% endif %}
-                <dt class="text-gray-500">{% translate "Trạng thái" %}</dt><dd>{{ page.get_status_display }}</dd>
-                {% if page.overall_score %}<dt class="text-gray-500">{% translate "Điểm" %}</dt><dd>{{ page.overall_score }}/10</dd>{% endif %}
-                {% if page.source_url %}<dt class="text-gray-500">{% translate "Nguồn" %}</dt><dd><a class="underline" href="{{ page.source_url }}" rel="nofollow noopener" target="_blank">{{ page.source_url|truncatechars:40 }}</a></dd>{% endif %}
+<article class="au-container mt-2">
+    {% include "site_a/novels/_breadcrumb.html" %}
+    <header class="au-glass au-corners relative mt-5 grid gap-8 overflow-hidden rounded-[30px] p-6 sm:grid-cols-[220px_1fr] sm:p-10">
+        <canvas class="au-particles" data-particles="16" aria-hidden="true"></canvas>
+        <div class="relative mx-auto w-48 sm:w-full">
+            <div class="aspect-[2/3] overflow-hidden rounded-[18px] border border-[var(--au-gold)] shadow-[var(--au-shadow)]">
+                {% if page.cover %}{% image page.cover fill-440x660 format-webp class="au-img" fetchpriority="high" %}{% else %}<div class="au-placeholder"></div>{% endif %}
+            </div>
+        </div>
+        <div class="au-rise relative flex flex-col justify-center">
+            <div class="flex flex-wrap gap-2">
+                <span class="au-tag">{{ page.get_status_display }}</span>
+                {% for g in genres %}<a class="au-tag hover:border-[var(--au-gold)]" href="{% pageurl page.get_parent %}?genre={{ g.slug|urlencode }}">{{ g.name }}</a>{% endfor %}
+            </div>
+            <h1 class="au-serif au-display mt-3 au-ink">{{ page.title }}</h1>
+            {% if page.original_title %}<p class="au-serif mt-2 text-xl italic au-ink-soft" lang="">{{ page.original_title }}</p>{% endif %}
+            <dl class="mt-5 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
+                {% if page.novel_author %}<dt class="au-muted">{% translate "Tác giả" %}</dt><dd class="au-ink">{{ page.novel_author }}</dd>{% endif %}
+                {% if page.total_chapters %}<dt class="au-muted">{% translate "Tổng số chương" %}</dt><dd class="au-ink">{{ page.total_chapters }}</dd>{% endif %}
+                {% if page.overall_score %}<dt class="au-muted">{% translate "Điểm" %}</dt><dd class="au-ink"><span class="au-gold">★</span> {{ page.overall_score }}/10</dd>{% endif %}
+                {% if page.source_url %}<dt class="au-muted">{% translate "Nguồn" %}</dt><dd><a class="au-ink underline decoration-[var(--au-gold)] underline-offset-2" href="{{ page.source_url }}" rel="nofollow noopener" target="_blank">{{ page.source_url|truncatechars:40 }}</a></dd>{% endif %}
             </dl>
-            <a href="{% pageurl page %}feed/" class="inline-block mt-4 font-sans text-sm px-3 py-1 rounded text-white bg-[var(--primary-color)]">{% translate "Theo dõi qua RSS" %}</a>
-        </div>
-    </div>
 
-    {% if progress.reviewed_to %}
-    <div class="mt-8 font-sans" data-testid="progress">
-        <p class="text-sm">{% blocktranslate with x=progress.reviewed_to %}Đã review tới chương {{ x }}{% endblocktranslate %}{% if progress.total %} / {{ progress.total }}{% endif %}</p>
-        {% if progress.percent is not None %}
-        <div class="mt-1 h-2 rounded bg-gray-200" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ progress.percent }}">
-            <div class="h-2 rounded bg-[var(--primary-color)]" style="width: {{ progress.percent }}%"></div>
+            {% if progress.reviewed_to %}
+            <div class="mt-6 max-w-md" data-testid="progress">
+                <p class="text-sm au-ink-soft">{% blocktranslate with x=progress.reviewed_to %}Đã review tới chương {{ x }}{% endblocktranslate %}{% if progress.total %} / {{ progress.total }}{% endif %}</p>
+                {% if progress.percent is not None %}
+                <div class="au-progress mt-2" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ progress.percent }}">
+                    <div style="width: {{ progress.percent }}%"></div>
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <div class="mt-7 flex flex-wrap gap-3">
+                {% if latest_review %}<a class="au-btn" href="{% pageurl latest_review %}">{% translate "Đọc kỳ mới nhất" %} <span class="au-icon-btn size-7">{% include "partials/icon.html" with name="arrow" cls="size-3.5" stroke="1.5" %}</span></a>{% endif %}
+                <a href="{% pageurl page %}feed/" class="au-pill-btn">{% include "partials/icon.html" with name="rss" cls="size-4" %} {% translate "Theo dõi qua RSS" %}</a>
+            </div>
         </div>
+    </header>
+
+    <div class="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
+        {% if page.summary %}
+        <section aria-labelledby="summary" class="au-reading">
+            <h2 id="summary" class="au-eyebrow">{% translate "Tóm tắt" %}</h2>
+            <div class="au-prose mt-4"><div class="rich-text">{{ page.summary|richtext }}</div></div>
+        </section>
         {% endif %}
+
+        <section aria-labelledby="toc-h" class="au-glass p-5 sm:p-6{% if not page.summary %} lg:col-span-2{% endif %}">
+            <h2 id="toc-h" class="au-serif au-h2 au-ink">{% translate "Mục lục" %}</h2>
+            <ol class="mt-4 space-y-2" data-testid="toc">
+            {% for review in reviews %}
+                <li>
+                    <a class="au-episode group{% if review.pk == latest_review.pk %} au-episode--latest{% endif %}" href="{% pageurl review %}">
+                        <span class="au-episode__num" aria-hidden="true">{{ review.episode_number }}</span>
+                        <span class="min-w-0 flex-1">
+                            <span class="block text-xs au-muted">{% translate "Kỳ" %} {{ review.episode_number }}{% if review.chapter_from %} — {% translate "chương" %} {{ review.chapter_from }}–{{ review.chapter_to }}{% endif %}{% if review.pk == latest_review.pk %} · <span class="font-semibold uppercase au-gold-strong">{% translate "Mới nhất" %}</span>{% endif %}</span>
+                            <span class="au-serif block text-lg leading-snug au-ink">{{ review.title }}</span>
+                        </span>
+                    </a>
+                </li>
+            {% empty %}
+                <li class="au-muted">{% translate "Chưa có kỳ review nào." %}</li>
+            {% endfor %}
+            </ol>
+        </section>
     </div>
-    {% endif %}
-
-    {% if page.summary %}<div class="rich-text mt-8">{{ page.summary|richtext }}</div>{% endif %}
-
-    <section class="mt-10">
-        <h2 class="text-2xl font-bold">{% translate "Mục lục" %}</h2>
-        <ol class="mt-4 space-y-2" data-testid="toc">
-        {% for review in reviews %}
-            <li class="{% if review.pk == latest_review.pk %}p-3 rounded border-l-4 border-[var(--primary-color)] bg-gray-50{% endif %}">
-                <a class="hover:underline" href="{% pageurl review %}">{% translate "Kỳ" %} {{ review.episode_number }}{% if review.chapter_from %} — {% translate "chương" %} {{ review.chapter_from }}–{{ review.chapter_to }}{% endif %}: {{ review.title }}</a>
-                {% if review.pk == latest_review.pk %}<span class="ml-2 text-xs font-sans uppercase text-[var(--primary-color)]">{% translate "Mới nhất" %}</span>{% endif %}
-            </li>
-        {% empty %}
-            <li class="text-gray-500">{% translate "Chưa có kỳ review nào." %}</li>
-        {% endfor %}
-        </ol>
-    </section>
 </article>
 {% endblock %}

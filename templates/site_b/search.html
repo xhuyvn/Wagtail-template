@@ -1,1 +1,26 @@
-{% extends "default/search.html" %}
+{% extends "site_b/base.html" %}{% load i18n wagtailcore_tags %}
+{% block title %}{% translate "Tìm kiếm" %}{% if query %}: {{ query }}{% endif %}{% endblock %}
+{% block content %}
+<section class="ai-container max-w-4xl pt-8">
+    <h1 class="ai-serif ai-display ai-text">{% translate "Tìm kiếm" %}</h1>
+    <form action="{% url 'search' %}" method="get" role="search" class="ai-card mt-6 flex gap-2 p-3">
+        <label for="q" class="sr-only">{% translate "Tìm kiếm" %}</label>
+        <input id="q" type="search" name="q" value="{{ query|default:'' }}" placeholder="{% translate 'Tìm kiếm' %}…" class="ai-input min-w-0 flex-1">
+        <button type="submit" class="ai-btn">{% translate "Tìm" %}</button>
+    </form>
+    {% if query %}
+    <p class="mt-4 text-sm ai-muted" aria-live="polite">{% blocktranslate count counter=results.paginator.count %}{{ counter }} kết quả cho “{{ query }}”{% plural %}{{ counter }} kết quả cho “{{ query }}”{% endblocktranslate %}</p>
+    <ul class="ai-divide mt-4 divide-y border-y ai-border">
+    {% for result in results %}
+        <li class="group relative py-4">
+            <h2 class="ai-serif ai-h3 ai-text ai-hover"><a class="ai-stretched" href="{% pageurl result %}">{% firstof result.display_title result.title %}</a></h2>
+            {% if result.search_description %}<p class="mt-1 ai-muted">{{ result.search_description }}</p>{% endif %}
+        </li>
+    {% empty %}
+        <li class="py-6 ai-muted">{% translate "Không tìm thấy kết quả nào." %}</li>
+    {% endfor %}
+    </ul>
+    {% include "site_b/news/_pagination.html" with items=results %}
+    {% endif %}
+</section>
+{% endblock %}

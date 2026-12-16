@@ -1,0 +1,11 @@
+{% load i18n core_tags %}{# Author initials avatar, then date / reading time on one quiet line. #}
+<div class="flex items-center gap-3 text-sm ai-muted {{ cls|default:'' }}">
+    {% if post.author %}<span aria-hidden="true" class="ai-avatar size-9 text-xs">{{ post.author.name|initials }}</span>{% endif %}
+    <span>
+        {% if post.author %}<span class="block font-semibold ai-text">{{ post.author.name }}</span>{% endif %}
+        <span class="flex flex-wrap gap-x-3">
+            <time datetime="{{ post.date|date:'Y-m-d' }}">{{ post.date|date:"DATE_FORMAT" }}</time>
+            <span>{% blocktranslate count n=post|reading_time %}{{ n }} phút đọc{% plural %}{{ n }} phút đọc{% endblocktranslate %}</span>
+        </span>
+    </span>
+</div>

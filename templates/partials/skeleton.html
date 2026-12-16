@@ -8,6 +8,7 @@
     {% include "partials/tailwind.html" %}
     <link rel="stylesheet" href="{% static 'css/app.css' %}">
     {% include "partials/theme_vars.html" %}
+    {% block theme_head %}{% endblock %}
     {% block extra_head %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}">

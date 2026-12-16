@@ -1,29 +1,79 @@
-{% extends "site_a/base.html" %}{% load i18n wagtailcore_tags wagtail_cache %}{% get_current_language as LANGUAGE_CODE %}
+{% extends "site_a/base.html" %}{% load i18n wagtailcore_tags wagtailimages_tags wagtail_cache core_tags %}{% get_current_language as LANGUAGE_CODE %}
 {% block title %}{% firstof page.seo_title page.display_title %}{% endblock %}
 {% block content %}
-<article class="max-w-3xl mx-auto px-4 py-10">
-    {% include "partials/breadcrumb.html" %}
-    <header>
-        <h1 class="text-3xl font-bold leading-tight text-[var(--secondary-color)]">{{ page.display_title }}</h1>
-        <p class="mt-1 text-xl text-gray-700">{{ page.title }}</p>
-        <p class="mt-2 text-sm text-gray-500 font-sans">
-            {{ page.date|date:"DATE_FORMAT" }}{% if page.author %} · {{ page.author.name }}{% endif %}{% if page.score %} · {% translate "Điểm kỳ này" %}: {{ page.score }}/10{% endif %}
-        </p>
+<div class="au-reading-progress" data-reading-progress role="progressbar" aria-label="{% translate 'Tiến độ đọc' %}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div></div></div>
+<article>
+    <header class="au-container mt-2">
+        {% include "site_a/novels/_breadcrumb.html" %}
+        <div class="au-glass au-corners relative mt-5 overflow-hidden rounded-[30px]">
+            <div class="relative min-h-[360px] sm:min-h-[440px]">
+                {% with img=page.card_image %}{% if img %}{% image img fill-1600x700-c50 format-webp class="au-img absolute inset-0" alt="" fetchpriority="high" %}{% else %}<div aria-hidden="true" class="au-hero-art"></div>{% endif %}{% endwith %}
+                <div aria-hidden="true" class="au-hero-fade"></div>
+                <div aria-hidden="true" class="au-hero-veil"></div>
+                <div aria-hidden="true" class="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[var(--au-bg)] to-transparent"></div>
+                <canvas class="au-particles" data-particles="18" aria-hidden="true"></canvas>
+                <div class="au-rise relative flex min-h-[360px] max-w-3xl flex-col justify-end p-6 sm:min-h-[440px] sm:p-10">
+                    <a class="au-tag hover:border-[var(--au-gold)]" href="{% pageurl novel %}">{{ novel.title }} · {% translate "Kỳ" %} {{ page.episode_number }}</a>
+                    <h1 class="au-serif au-h1 mt-3 au-ink">{{ page.display_title }}</h1>
+                    <p class="au-serif mt-3 text-xl italic au-ink-soft sm:text-2xl">{{ page.title }}</p>
+                    <div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm au-muted">
+                        {% if page.author %}<span class="inline-flex items-center gap-2">{% if page.author.photo %}{% image page.author.photo fill-56x56 format-webp class="size-7 rounded-full border border-[var(--au-line)] object-cover" alt="" %}{% endif %}{{ page.author.name }}</span>{% endif %}
+                        <span class="inline-flex items-center gap-1.5"><span class="au-gold">{% include "partials/icon.html" with name="calendar" cls="size-4" stroke="1.5" %}</span><time datetime="{{ page.date|date:'Y-m-d' }}">{{ page.date|date:"DATE_FORMAT" }}</time></span>
+                        <span class="inline-flex items-center gap-1.5"><span class="au-gold">{% include "partials/icon.html" with name="clock" cls="size-4" stroke="1.5" %}</span>{% blocktranslate count n=page|reading_time %}{{ n }} phút đọc{% plural %}{{ n }} phút đọc{% endblocktranslate %}</span>
+                        {% if page.score %}<span class="inline-flex items-center gap-1.5"><span class="au-gold">★</span>{% translate "Điểm kỳ này" %}: {{ page.score }}/10</span>{% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
     </header>
-    {% if page.has_spoiler %}
-    <div class="mt-6 p-4 rounded border border-amber-300 bg-amber-50 font-sans text-sm" role="note">
-        <strong>{% translate "Cảnh báo spoiler" %}:</strong> {% translate "Bài viết có tiết lộ nội dung truyện." %}
-    </div>
-    {% endif %}
-    {% wagtailpagecache 600 "review-body" LANGUAGE_CODE %}
-        <div class="mt-8">{% include "partials/streamfield.html" with body=page.body %}</div>
-    {% endwagtailpagecache %}
 
-    <nav class="mt-12 grid grid-cols-3 gap-3 font-sans text-sm" aria-label="{% translate 'Điều hướng kỳ' %}" data-testid="episode-nav">
-        <div>{% if previous_episode %}<a rel="prev" class="hover:underline" href="{% pageurl previous_episode %}">&larr; {% translate "Kỳ" %} {{ previous_episode.episode_number }}</a>{% endif %}</div>
-        <div class="text-center"><a class="hover:underline" href="{% pageurl novel %}">{% translate "Mục lục" %}</a></div>
-        <div class="text-right">{% if next_episode %}<a rel="next" class="hover:underline" href="{% pageurl next_episode %}">{% translate "Kỳ" %} {{ next_episode.episode_number }} &rarr;</a>{% endif %}</div>
-    </nav>
-    {% include "partials/related.html" %}
+    <div class="au-container mt-12 grid gap-10 lg:grid-cols-[240px_minmax(0,1fr)] xl:grid-cols-[260px_minmax(0,1fr)_200px]">
+        <aside class="hidden lg:block">
+            <nav data-toc hidden aria-label="{% translate 'Mục lục' %}" class="au-glass au-toc sticky top-24 p-5">
+                <p class="au-eyebrow">{% translate "Mục lục" %}</p>
+                <ol class="mt-3"></ol>
+            </nav>
+        </aside>
+
+        <div class="au-reading min-w-0" data-reading-target>
+            {% if page.has_spoiler %}
+            <div class="au-prose mb-8 rounded-2xl border border-[var(--au-gold)] p-4 text-sm" role="note">
+                <strong class="au-ink">{% translate "Cảnh báo spoiler" %}:</strong> {% translate "Bài viết có tiết lộ nội dung truyện." %}
+            </div>
+            {% endif %}
+            <div class="au-prose" data-toc-source>
+            {% wagtailpagecache 600 "review-body" LANGUAGE_CODE %}
+                {% include "partials/streamfield.html" with body=page.body %}
+            {% endwagtailpagecache %}
+            </div>
+
+            <nav class="au-prose mt-12 grid grid-cols-3 items-center gap-3 border-t au-line pt-6 text-sm" aria-label="{% translate 'Điều hướng kỳ' %}" data-testid="episode-nav">
+                <div>{% if previous_episode %}<a rel="prev" class="au-pill-btn" href="{% pageurl previous_episode %}">&larr; {% translate "Kỳ" %} {{ previous_episode.episode_number }}</a>{% endif %}</div>
+                <div class="text-center"><a class="au-pill-btn" href="{% pageurl novel %}">{% translate "Mục lục" %}</a></div>
+                <div class="text-right">{% if next_episode %}<a rel="next" class="au-pill-btn" href="{% pageurl next_episode %}">{% translate "Kỳ" %} {{ next_episode.episode_number }} &rarr;</a>{% endif %}</div>
+            </nav>
+
+            {% if page.author.bio %}
+            <aside aria-labelledby="bio" class="au-glass au-prose mt-10 flex gap-4 p-5">
+                {% if page.author.photo %}{% image page.author.photo fill-112x112 format-webp class="size-14 shrink-0 rounded-full border border-[var(--au-gold)] object-cover" alt="" %}{% else %}<span aria-hidden="true" class="au-episode__num size-14 text-lg">{{ page.author.name|initials }}</span>{% endif %}
+                <div>
+                    <h2 id="bio" class="au-eyebrow">{% translate "Về tác giả" %}</h2>
+                    <p class="au-serif mt-1 text-xl au-ink">{{ page.author.name }}</p>
+                    <p class="text-sm au-muted">{{ page.author.bio }}</p>
+                </div>
+            </aside>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if related %}
+    <section aria-labelledby="related" class="au-container mt-16">
+        {% translate "Bài liên quan" as heading %}
+        {% include "site_a/novels/_section_heading.html" with id="related" title=heading link_page=novel %}
+        <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+            {% for review in related %}{% include "site_a/novels/_review_card.html" %}{% endfor %}
+        </div>
+    </section>
+    {% endif %}
 </article>
 {% endblock %}

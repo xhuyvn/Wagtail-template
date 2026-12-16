@@ -1,0 +1,12 @@
+{% comment %}Light/dark before first paint (no flash): saved choice, else the device setting. HTML stays the same for
+   every visitor, so CDN caching is unaffected; the toggle lives in core/static/js/site.js.{% endcomment %}
+<script>
+(function () {
+  var t = null;
+  try { t = localStorage.getItem("theme"); } catch (e) {}
+  if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  var r = document.documentElement;
+  if (t === "dark") r.classList.add("dark");
+  r.style.colorScheme = t;
+})();
+</script>

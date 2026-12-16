@@ -45,3 +45,9 @@ html.lightbox-open { overflow: hidden; }
 .spoiler { border: 1px dashed #f59e0b; border-radius: .375rem; padding: .75rem 1rem; background: #fffbeb; }
 .spoiler summary { cursor: pointer; font-weight: 600; }
 .spoiler[open] summary { margin-bottom: .5rem; }
+
+/* Theme toggle (partials/theme_toggle.html): show the icon/label for the current theme. */
+.theme-toggle__dark { display: contents; }
+.theme-toggle__light { display: none; }
+.dark .theme-toggle__dark { display: none; }
+.dark .theme-toggle__light { display: contents; }

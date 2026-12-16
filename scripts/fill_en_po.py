@@ -41,8 +41,17 @@ EN = {
     "chương": "chapters", "Mới nhất": "Latest", "Chưa có kỳ review nào.": "No episodes yet.",
     "Bài viết có tiết lộ nội dung truyện.": "This article reveals plot details.",
     "Điều hướng kỳ": "Episode navigation", "Tin mới nhất": "Latest news", "Theo dõi": "Follow",
+    # Aurora (site A) / AITECH24H (site B) designs
+    "Đổi giao diện sáng/tối": "Switch light/dark theme", "Giao diện tối": "Dark theme",
+    "Giao diện sáng": "Light theme", "Mở menu": "Open menu", "Khám phá": "Explore", "Nổi bật": "Featured",
+    "Khám phá tin mới": "Explore the latest", "Đọc theo chuyên mục": "Browse by section",
+    "Tiêu điểm": "In focus", "Xem chuyên mục": "Open section", "Xem tất cả": "View all",
+    "Về tác giả": "About the author", "Điều hướng chính": "Main navigation", "Trang chủ": "Home",
+    "Tìm truyện, kỳ review…": "Search novels and reviews…", "Review truyện": "Novel reviews",
+    "Đọc kỳ mới nhất": "Read the latest episode", "Tóm tắt": "Summary", "Tiến độ đọc": "Reading progress",
 }
 PLURALS = {
+    "%(n)s phút đọc": ("%(n)s min read", "%(n)s min read"),
     "%(counter)s kết quả cho “%(query)s”": ("%(counter)s result for “%(query)s”", "%(counter)s results for “%(query)s”"),
 }
 

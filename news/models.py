@@ -66,6 +66,11 @@ class CategoryPage(SiteTemplateMixin, SeoMixin, Page):
             page_obj = paginator.page(paginator.num_pages)
         context["featured_posts"] = featured if page_obj.number == 1 else []
         context["posts"] = page_obj
+        context["categories"] = CategoryPage.objects.live().public().sibling_of(self, inclusive=True)
+        context["latest_posts"] = (
+            PostPage.objects.live().public().descendant_of(self.get_parent())
+            .order_by("-date", "-first_published_at")[:5]
+        )
         return context
 
 

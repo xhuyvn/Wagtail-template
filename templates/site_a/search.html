@@ -1,1 +1,32 @@
-{% extends "default/search.html" %}
+{% extends "site_a/base.html" %}{% load i18n wagtailcore_tags %}
+{% block title %}{% translate "Tìm kiếm" %}{% if query %}: {{ query }}{% endif %}{% endblock %}
+{% block content %}
+<section class="au-container max-w-4xl mt-6">
+    <h1 class="au-serif au-display au-ink">{% translate "Tìm kiếm" %}</h1>
+    <form action="{% url 'search' %}" method="get" role="search" class="au-glass mt-6 flex gap-2 p-2">
+        <label for="q" class="sr-only">{% translate "Tìm kiếm" %}</label>
+        <input id="q" type="search" name="q" value="{{ query|default:'' }}" placeholder="{% translate 'Tìm truyện, kỳ review…' %}" class="au-input min-w-0 flex-1">
+        <button type="submit" class="au-btn min-h-11 px-5">{% translate "Tìm" %}</button>
+    </form>
+    {% if query %}
+    <p class="mt-4 text-sm au-muted" aria-live="polite">{% blocktranslate count counter=results.paginator.count %}{{ counter }} kết quả cho “{{ query }}”{% plural %}{{ counter }} kết quả cho “{{ query }}”{% endblocktranslate %}</p>
+    <ul class="au-glass mt-4 px-5 py-1">
+    {% for result in results %}
+        <li class="group relative border-b au-line py-4 last:border-0">
+            <h2 class="au-serif au-h3 au-ink"><a class="au-stretched" href="{% pageurl result %}">{% firstof result.display_title result.title %}</a></h2>
+            {% if result.search_description %}<p class="mt-1 text-sm au-muted">{{ result.search_description }}</p>{% endif %}
+        </li>
+    {% empty %}
+        <li class="py-6 au-muted">{% translate "Không tìm thấy kết quả nào." %}</li>
+    {% endfor %}
+    </ul>
+    {% if results.has_other_pages %}
+    <nav class="mt-8 flex items-center justify-center gap-3" aria-label="{% translate 'Phân trang' %}">
+        {% if results.has_previous %}<a class="au-pill-btn" rel="prev" href="?q={{ query|urlencode }}&amp;page={{ results.previous_page_number }}">&larr; {% translate "Trước" %}</a>{% endif %}
+        <span class="text-sm au-muted">{{ results.number }} / {{ results.paginator.num_pages }}</span>
+        {% if results.has_next %}<a class="au-pill-btn" rel="next" href="?q={{ query|urlencode }}&amp;page={{ results.next_page_number }}">{% translate "Sau" %} &rarr;</a>{% endif %}
+    </nav>
+    {% endif %}
+    {% endif %}
+</section>
+{% endblock %}
