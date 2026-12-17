@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 22:29+0700\n"
+"POT-Creation-Date: 2026-12-17 22:49+0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -107,7 +107,7 @@ msgstr "Genre name"
 msgid "Thể loại"
 msgstr "Genre"
 
-#: core/wagtail_hooks.py:105
+#: core/wagtail_hooks.py:116
 #, python-format
 msgid "Không đọc được tệp “%(name)s”. Hãy kiểm tra định dạng tệp."
 msgstr "Could not read “%(name)s”. Check the file format."
@@ -116,12 +116,13 @@ msgstr "Could not read “%(name)s”. Check the file format."
 msgid "Trang chủ báo (Site B)"
 msgstr "News home (Site B)"
 
-#: news/models.py:56 news/models.py:57 templates/site_b/base.html:23
-#: templates/site_b/base.html:45 templates/site_b/news/category_page.html:13
+#: news/models.py:56 news/models.py:57 news/wagtail_hooks.py:30
+#: templates/site_b/base.html:23 templates/site_b/base.html:45
+#: templates/site_b/news/category_page.html:13
 msgid "Chuyên mục"
 msgstr "Section"
 
-#: news/models.py:87 news/wagtail_hooks.py:20 novels/models.py:304
+#: news/models.py:87 news/wagtail_hooks.py:58 novels/models.py:304
 msgid "Ngày xuất bản"
 msgstr "Publish date"
 
@@ -133,7 +134,7 @@ msgstr "Author"
 msgid "Ảnh đại diện"
 msgstr "Featured image"
 
-#: news/models.py:92 news/wagtail_hooks.py:21
+#: news/models.py:92 news/wagtail_hooks.py:59
 msgid "Tin nổi bật"
 msgstr "Featured"
 
@@ -141,9 +142,18 @@ msgstr "Featured"
 msgid "Nội dung"
 msgstr "Body"
 
-#: news/models.py:116 news/models.py:117 news/wagtail_hooks.py:14
+#: news/models.py:116 news/models.py:117 news/wagtail_hooks.py:51
 msgid "Bài viết"
 msgstr "Article"
+
+#: news/wagtail_hooks.py:73 templates/admin/quick_actions.html:49
+msgid "+ Bài mới"
+msgstr "+ New post"
+
+#: news/wagtail_hooks.py:74
+#, python-format
+msgid "Viết bài mới trong %(title)s"
+msgstr "Write a new post in %(title)s"
 
 #: novels/models.py:83 novels/models.py:84
 msgid "Trang chủ blog (Site A)"
@@ -285,29 +295,49 @@ msgid "Viết nhanh"
 msgstr "Quick actions"
 
 #: templates/admin/quick_actions.html:6
-msgid "Thêm truyện mới"
-msgstr "Add a novel"
+#: templates/site_a/novels/blog_home_page.html:12
+msgid "Review truyện"
+msgstr "Novel reviews"
 
 #: templates/admin/quick_actions.html:9
-msgid "Viết bài mới"
-msgstr "Write a post"
+msgid "Thêm truyện mới"
+msgstr "Add a novel"
 
 #: templates/admin/quick_actions.html:11
 msgid "Tất cả truyện"
 msgstr "All novels"
 
-#: templates/admin/quick_actions.html:12
-msgid "Tất cả bài viết"
-msgstr "All posts"
-
-#: templates/admin/quick_actions.html:15
+#: templates/admin/quick_actions.html:14
 msgid "Thêm kỳ review cho truyện"
 msgstr "Add an episode to a novel"
 
-#: templates/admin/quick_actions.html:22
+#: templates/admin/quick_actions.html:21
 #, python-format
 msgid "+ Kỳ %(n)s"
 msgstr "+ Episode %(n)s"
+
+#: templates/admin/quick_actions.html:31
+msgid "Tin tức"
+msgstr "News"
+
+#: templates/admin/quick_actions.html:34
+msgid "Viết bài mới"
+msgstr "Write a post"
+
+#: templates/admin/quick_actions.html:36
+msgid "Tất cả bài viết"
+msgstr "All posts"
+
+#: templates/admin/quick_actions.html:39
+msgid "Viết bài vào chuyên mục"
+msgstr "Write in a section"
+
+#: templates/admin/quick_actions.html:46
+#, python-format
+msgid "%(n)s bài"
+msgid_plural "%(n)s bài"
+msgstr[0] "%(n)s post"
+msgstr[1] "%(n)s posts"
 
 #: templates/default/search.html:2 templates/default/search.html:5
 #: templates/partials/search_form.html:3 templates/partials/search_form.html:4
@@ -434,10 +464,6 @@ msgstr[1] "%(n)s min read"
 #: templates/site_b/news/post_page.html:56
 msgid "Xem tất cả"
 msgstr "View all"
-
-#: templates/site_a/novels/blog_home_page.html:12
-msgid "Review truyện"
-msgstr "Novel reviews"
 
 #: templates/site_a/novels/blog_home_page.html:17
 #: templates/site_a/novels/novel_page.html:40

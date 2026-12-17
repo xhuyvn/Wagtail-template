@@ -1,30 +1,59 @@
 {% load i18n wagtailadmin_tags %}
-{% if can_add_novel or can_add_post or novels %}
+{% if can_add_novel or can_add_post or novels or categories %}
     {% panel id="quick-actions" heading=_("Viết nhanh") classname="w-panel--dashboard" %}
-        <div class="w-flex w-flex-wrap w-gap-3 w-mb-4">
-            {% if can_add_novel %}
-                <a class="button bicolor button--icon" href="{{ add_novel_url }}">{% icon name="plus" wrapped=1 %}{% translate "Thêm truyện mới" %}</a>
-            {% endif %}
-            {% if can_add_post %}
-                <a class="button bicolor button--icon" href="{{ add_post_url }}">{% icon name="plus" wrapped=1 %}{% translate "Viết bài mới" %}</a>
-            {% endif %}
-            <a class="button button-secondary" href="{{ all_novels_url }}">{% translate "Tất cả truyện" %}</a>
-            <a class="button button-secondary" href="{{ all_posts_url }}">{% translate "Tất cả bài viết" %}</a>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 2rem;">
+            <section data-testid="quick-site-a" aria-labelledby="quick-site-a-title">
+                <h3 id="quick-site-a-title" class="w-h3 w-mb-3">{% translate "Review truyện" %}</h3>
+                <div class="w-flex w-flex-wrap w-gap-3 w-mb-4">
+                    {% if can_add_novel %}
+                        <a class="button bicolor button--icon" href="{{ add_novel_url }}">{% icon name="plus" wrapped=1 %}{% translate "Thêm truyện mới" %}</a>
+                    {% endif %}
+                    <a class="button button-secondary" href="{{ all_novels_url }}">{% translate "Tất cả truyện" %}</a>
+                </div>
+                {% if novels %}
+                    <h4 class="w-label-1 w-mb-2">{% translate "Thêm kỳ review cho truyện" %}</h4>
+                    <table class="listing listing--dashboard" data-testid="quick-novels">
+                        <tbody>
+                            {% for item in novels %}
+                                <tr>
+                                    <td class="title"><a href="{% url 'wagtailadmin_pages:edit' item.page.pk %}">{{ item.page.get_admin_display_title }}</a></td>
+                                    <td class="w-text-right">
+                                        <a class="button button-small button-secondary" href="{{ item.add_url }}">{% blocktranslate with n=item.next_number %}+ Kỳ {{ n }}{% endblocktranslate %}</a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% endif %}
+            </section>
+
+            <section data-testid="quick-site-b" aria-labelledby="quick-site-b-title">
+                <h3 id="quick-site-b-title" class="w-h3 w-mb-3">{% translate "Tin tức" %}</h3>
+                <div class="w-flex w-flex-wrap w-gap-3 w-mb-4">
+                    {% if can_add_post %}
+                        <a class="button bicolor button--icon" href="{{ add_post_url }}">{% icon name="plus" wrapped=1 %}{% translate "Viết bài mới" %}</a>
+                    {% endif %}
+                    <a class="button button-secondary" href="{{ all_posts_url }}">{% translate "Tất cả bài viết" %}</a>
+                </div>
+                {% if categories %}
+                    <h4 class="w-label-1 w-mb-2">{% translate "Viết bài vào chuyên mục" %}</h4>
+                    <table class="listing listing--dashboard" data-testid="quick-categories">
+                        <tbody>
+                            {% for item in categories %}
+                                <tr>
+                                    <td class="title">
+                                        <a href="{% url 'wagtailadmin_explore' item.page.pk %}">{{ item.page.get_admin_display_title }}</a>
+                                        <span class="w-help-text">{% blocktranslate count n=item.post_count %}{{ n }} bài{% plural %}{{ n }} bài{% endblocktranslate %}</span>
+                                    </td>
+                                    <td class="w-text-right">
+                                        <a class="button button-small button-secondary" href="{{ item.add_url }}">{% translate "+ Bài mới" %}</a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% endif %}
+            </section>
         </div>
-        {% if novels %}
-            <h3 class="w-label-1 w-mb-2">{% translate "Thêm kỳ review cho truyện" %}</h3>
-            <table class="listing listing--dashboard" data-testid="quick-novels">
-                <tbody>
-                    {% for item in novels %}
-                        <tr>
-                            <td class="title"><a href="{% url 'wagtailadmin_pages:edit' item.page.pk %}">{{ item.page.get_admin_display_title }}</a></td>
-                            <td class="w-text-right">
-                                <a class="button button-small button-secondary" href="{{ item.add_url }}">{% blocktranslate with n=item.next_number %}+ Kỳ {{ n }}{% endblocktranslate %}</a>
-                            </td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        {% endif %}
     {% endpanel %}
 {% endif %}

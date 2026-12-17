@@ -221,3 +221,41 @@ def test_no_new_episode_shortcut_on_translations(admin_client, superuser, novel,
 def test_editor_loads_vietnamese_slug_script(admin_client, category):
     html = admin_client.get(reverse("wagtailadmin_pages:add", args=("news", "postpage", category.pk))).content.decode()
     assert "js/admin-slug" in html
+
+
+# --- Site B (news) shortcuts -------------------------------------------------------------
+def new_post_url(category):
+    return reverse("wagtailadmin_pages:add", args=("news", "postpage", category.pk))
+
+
+def test_explorer_shows_new_post_button_on_categories(admin_client, category):
+    html = admin_client.get(reverse("wagtailadmin_explore", args=(category.get_parent().pk,))).content.decode()
+    assert new_post_url(category) in html
+
+
+def test_no_new_post_shortcut_on_translated_categories(admin_client, superuser, category, en):
+    from news.wagtail_hooks import can_add_post
+
+    en_category = category.get_translation(en)
+    assert can_add_post(category, superuser)
+    assert not can_add_post(en_category, superuser)
+    html = admin_client.get(reverse("wagtailadmin_explore", args=(en_category.get_parent().pk,))).content.decode()
+    assert new_post_url(en_category) not in html
+
+
+def test_dashboard_lists_categories_for_both_sites(admin_client, vi, novel):
+    html = admin_client.get(ADMIN).content.decode()
+    assert 'data-testid="quick-site-a"' in html and 'data-testid="quick-site-b"' in html
+    assert 'data-testid="quick-categories"' in html
+    for category in CategoryPage.objects.filter(locale=vi):
+        assert new_post_url(category) in html
+
+
+def test_post_listing_filters_by_category(admin_client, category, vi):
+    other = CategoryPage.objects.filter(locale=vi).exclude(pk=category.pk).first()
+    mine = PostPage.objects.child_of(category).first()
+    theirs = PostPage.objects.child_of(other).first()
+    html = admin_client.get(ADMIN + "posts/", {"category": category.pk}).content.decode()
+    assert mine.title in html and theirs.title not in html
+    html = admin_client.get(ADMIN + "posts/", {"category": [category.pk, other.pk]}).content.decode()
+    assert mine.title in html and theirs.title in html

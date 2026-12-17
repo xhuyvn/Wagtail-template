@@ -34,7 +34,8 @@ class QuickActionsPanel(Component):
         self.request = request
 
     def get_context_data(self, parent_context):
-        from news.models import PostPage
+        from news.models import CategoryPage, PostPage
+        from news.wagtail_hooks import can_add_post, new_post_url
         from novels.models import NovelPage, ReviewPage
         from novels.wagtail_hooks import can_add_episode, new_episode_url
 
@@ -51,8 +52,18 @@ class QuickActionsPanel(Component):
                 })
             if len(novels) == RECENT_NOVELS:
                 break
+        categories = [
+            {
+                "page": category,
+                "post_count": category.numchild,
+                "add_url": new_post_url(category),
+            }
+            for category in CategoryPage.objects.filter(locale=locale).order_by("path")
+            if can_add_post(category, user)
+        ]
         return {
             "novels": novels,
+            "categories": categories,
             "add_novel_url": reverse("novels:choose_parent"),
             "all_novels_url": reverse("novels:index"),
             "add_post_url": reverse("posts:choose_parent"),

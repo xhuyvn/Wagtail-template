@@ -56,8 +56,11 @@ EN = {
     "Kỳ": "Episode", "+ Kỳ mới": "+ New episode", "Kỳ mới nhất": "Latest episode",
     "Thêm kỳ review mới cho %(title)s": "Add a new review episode to %(title)s",
     "Không đọc được tệp “%(name)s”. Hãy kiểm tra định dạng tệp.": "Could not read “%(name)s”. Check the file format.",
+    "Tin tức": "News", "Viết bài vào chuyên mục": "Write in a section", "+ Bài mới": "+ New post",
+    "Viết bài mới trong %(title)s": "Write a new post in %(title)s",
 }
 PLURALS = {
+    "%(n)s bài": ("%(n)s post", "%(n)s posts"),
     "%(n)s phút đọc": ("%(n)s min read", "%(n)s min read"),
     "%(counter)s kết quả cho “%(query)s”": ("%(counter)s result for “%(query)s”", "%(counter)s results for “%(query)s”"),
 }
