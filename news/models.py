@@ -13,9 +13,10 @@ from wagtail_localize.fields import SynchronizedField, TranslatableField
 
 from core.blocks import ArticleStreamBlock
 from core.models import SeoMixin, SiteTemplateMixin
+from core.slugs import AsciiSlugMixin
 
 
-class NewsHomePage(SiteTemplateMixin, SeoMixin, Page):
+class NewsHomePage(AsciiSlugMixin, SiteTemplateMixin, SeoMixin, Page):
     intro = RichTextField(blank=True)
 
     content_panels = Page.content_panels + [FieldPanel("intro")]
@@ -26,6 +27,7 @@ class NewsHomePage(SiteTemplateMixin, SeoMixin, Page):
 
     class Meta:
         verbose_name = _("Trang chủ báo (Site B)")
+        verbose_name_plural = _("Trang chủ báo (Site B)")
 
     def get_context(self, request, *args, **kwargs):
         context = super().get_context(request, *args, **kwargs)
@@ -40,7 +42,7 @@ class NewsHomePage(SiteTemplateMixin, SeoMixin, Page):
         return context
 
 
-class CategoryPage(SiteTemplateMixin, SeoMixin, Page):
+class CategoryPage(AsciiSlugMixin, SiteTemplateMixin, SeoMixin, Page):
     intro = RichTextField(blank=True)
     posts_per_page = 12
 
@@ -51,6 +53,7 @@ class CategoryPage(SiteTemplateMixin, SeoMixin, Page):
 
     class Meta:
         verbose_name = _("Chuyên mục")
+        verbose_name_plural = _("Chuyên mục")
 
     def get_context(self, request, *args, **kwargs):
         context = super().get_context(request, *args, **kwargs)
@@ -78,7 +81,7 @@ class PostPageTag(TaggedItemBase):
     content_object = ParentalKey("news.PostPage", related_name="tagged_items", on_delete=models.CASCADE)
 
 
-class PostPage(SiteTemplateMixin, SeoMixin, Page):
+class PostPage(AsciiSlugMixin, SiteTemplateMixin, SeoMixin, Page):
     og_type = "article"
     date = models.DateField(default=timezone.localdate, verbose_name=_("Ngày xuất bản"))
     author = models.ForeignKey("core.Author", null=True, blank=True, on_delete=models.SET_NULL,
@@ -110,6 +113,7 @@ class PostPage(SiteTemplateMixin, SeoMixin, Page):
 
     class Meta:
         verbose_name = _("Bài viết")
+        verbose_name_plural = _("Bài viết")
 
     def get_related(self, limit=4):
         home = self.get_parent().get_parent()

@@ -1,0 +1,30 @@
+{% load i18n wagtailadmin_tags %}
+{% if can_add_novel or can_add_post or novels %}
+    {% panel id="quick-actions" heading=_("Viết nhanh") classname="w-panel--dashboard" %}
+        <div class="w-flex w-flex-wrap w-gap-3 w-mb-4">
+            {% if can_add_novel %}
+                <a class="button bicolor button--icon" href="{{ add_novel_url }}">{% icon name="plus" wrapped=1 %}{% translate "Thêm truyện mới" %}</a>
+            {% endif %}
+            {% if can_add_post %}
+                <a class="button bicolor button--icon" href="{{ add_post_url }}">{% icon name="plus" wrapped=1 %}{% translate "Viết bài mới" %}</a>
+            {% endif %}
+            <a class="button button-secondary" href="{{ all_novels_url }}">{% translate "Tất cả truyện" %}</a>
+            <a class="button button-secondary" href="{{ all_posts_url }}">{% translate "Tất cả bài viết" %}</a>
+        </div>
+        {% if novels %}
+            <h3 class="w-label-1 w-mb-2">{% translate "Thêm kỳ review cho truyện" %}</h3>
+            <table class="listing listing--dashboard" data-testid="quick-novels">
+                <tbody>
+                    {% for item in novels %}
+                        <tr>
+                            <td class="title"><a href="{% url 'wagtailadmin_pages:edit' item.page.pk %}">{{ item.page.get_admin_display_title }}</a></td>
+                            <td class="w-text-right">
+                                <a class="button button-small button-secondary" href="{{ item.add_url }}">{% blocktranslate with n=item.next_number %}+ Kỳ {{ n }}{% endblocktranslate %}</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    {% endpanel %}
+{% endif %}
