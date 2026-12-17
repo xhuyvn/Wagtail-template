@@ -16,6 +16,7 @@ from wagtail_localize.fields import SynchronizedField, TranslatableField
 
 from core.blocks import ArticleStreamBlock
 from core.models import Genre, SeoMixin, SiteTemplateMixin
+from core.slugs import AsciiSlugMixin
 
 SCORE_VALIDATORS = [MinValueValidator(1), MaxValueValidator(10)]
 
@@ -68,7 +69,7 @@ class ReviewFeed(Feed):
 # ---------------------------------------------------------------------------
 # Pages
 # ---------------------------------------------------------------------------
-class BlogHomePage(SiteTemplateMixin, SeoMixin, RoutablePageMixin, Page):
+class BlogHomePage(AsciiSlugMixin, SiteTemplateMixin, SeoMixin, RoutablePageMixin, Page):
     intro = RichTextField(blank=True)
 
     content_panels = Page.content_panels + [FieldPanel("intro")]
@@ -79,6 +80,7 @@ class BlogHomePage(SiteTemplateMixin, SeoMixin, RoutablePageMixin, Page):
 
     class Meta:
         verbose_name = _("Trang chủ blog (Site A)")
+        verbose_name_plural = _("Trang chủ blog (Site A)")
 
     def latest_reviews(self, limit=6):
         return (
@@ -111,7 +113,7 @@ class BlogHomePage(SiteTemplateMixin, SeoMixin, RoutablePageMixin, Page):
                           feed_type=Atom1Feed)(request)
 
 
-class NovelIndexPage(SiteTemplateMixin, SeoMixin, Page):
+class NovelIndexPage(AsciiSlugMixin, SiteTemplateMixin, SeoMixin, Page):
     intro = RichTextField(blank=True)
 
     content_panels = Page.content_panels + [FieldPanel("intro")]
@@ -121,6 +123,7 @@ class NovelIndexPage(SiteTemplateMixin, SeoMixin, Page):
 
     class Meta:
         verbose_name = _("Danh sách truyện")
+        verbose_name_plural = _("Danh sách truyện")
 
     def get_novels(self, request):
         novels = NovelPage.objects.live().public().child_of(self).select_related("cover")
@@ -156,7 +159,7 @@ class NovelGenre(Orderable):
     panels = [FieldPanel("genre")]
 
 
-class NovelPage(SiteTemplateMixin, SeoMixin, RoutablePageMixin, Page):
+class NovelPage(AsciiSlugMixin, SiteTemplateMixin, SeoMixin, RoutablePageMixin, Page):
     STATUS_ONGOING, STATUS_COMPLETED, STATUS_HIATUS = "ongoing", "completed", "hiatus"
     STATUS_CHOICES = [
         (STATUS_ONGOING, _("Đang ra")),
@@ -209,6 +212,7 @@ class NovelPage(SiteTemplateMixin, SeoMixin, RoutablePageMixin, Page):
 
     class Meta:
         verbose_name = _("Truyện")
+        verbose_name_plural = _("Truyện")
 
     # --- data helpers -------------------------------------------------------
     def get_reviews(self):
@@ -273,6 +277,13 @@ class NovelPage(SiteTemplateMixin, SeoMixin, RoutablePageMixin, Page):
 
 
 class ReviewPageForm(WagtailAdminPageForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if not self.instance.pk and not self.is_bound and self.parent_page is not None:
+            for name, value in ReviewPage.next_episode_defaults(self.parent_page).items():
+                if name in self.fields:
+                    self.initial[name] = value
+
     def clean(self):
         # The page is not in the tree yet when it is being created, so pass the
         # parent to the model's clean() for the duplicate-episode check.
@@ -281,7 +292,7 @@ class ReviewPageForm(WagtailAdminPageForm):
         return super().clean()
 
 
-class ReviewPage(SiteTemplateMixin, SeoMixin, Page):
+class ReviewPage(AsciiSlugMixin, SiteTemplateMixin, SeoMixin, Page):
     og_type = "article"
     episode_number = models.PositiveIntegerField(verbose_name=_("Số kỳ"))
     chapter_from = models.PositiveIntegerField(null=True, blank=True, verbose_name=_("Từ chương"))
@@ -326,6 +337,21 @@ class ReviewPage(SiteTemplateMixin, SeoMixin, Page):
 
     class Meta:
         verbose_name = _("Kỳ review")
+        verbose_name_plural = _("Kỳ review")
+
+    @classmethod
+    def next_episode_defaults(cls, novel):
+        """Prefill for a new episode: continue numbering and chapters from the last one
+        (drafts included), keep its author, and use a short ASCII slug."""
+        last = cls.objects.child_of(novel).order_by("-episode_number").first()
+        number = last.episode_number + 1 if last else 1
+        defaults = {"episode_number": number, "slug": f"ky-{number}"}
+        if last is not None:
+            if last.chapter_to:
+                defaults["chapter_from"] = last.chapter_to + 1
+            if last.author_id:
+                defaults["author"] = last.author_id
+        return defaults
 
     # --- validation --------------------------------------------------------------
     def _get_novel_for_validation(self):

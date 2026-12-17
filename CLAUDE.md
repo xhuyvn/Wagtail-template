@@ -16,7 +16,7 @@ minor or major upgrade.
 |------|------|
 | `config/settings/{base,dev,production,test}.py` | django-environ, reads `.env` (see `.env.example`) |
 | `config/urls.py` | admin, documents, sitemap, robots, healthz **outside** `i18n_patterns`; search + Wagtail inside (`prefix_default_language=False`) |
-| `core/` | shared: `blocks.py` (ArticleStreamBlock, YouTubeBlock), `models.py` (ThemeSettings, SiteTemplateMixin, SeoMixin, Author, Genre), `middleware.py`, `signals.py` (Cloudflare purge), `views.py`, `templatetags/core_tags.py`, `management/commands/setup_sites.py` |
+| `core/` | shared: `slugs.py` (Vietnamese → ASCII slugs), `wagtail_hooks.py` (dashboard quick actions, editor slug JS), `blocks.py` (ArticleStreamBlock, YouTubeBlock), `models.py` (ThemeSettings, SiteTemplateMixin, SeoMixin, Author, Genre), `middleware.py`, `signals.py` (Cloudflare purge), `views.py`, `templatetags/core_tags.py`, `management/commands/setup_sites.py` |
 | `novels/` | Site A `domaina.com`: BlogHomePage → NovelIndexPage → NovelPage → ReviewPage |
 | `news/` | Site B `domainb.com`: NewsHomePage → CategoryPage → PostPage |
 | `templates/partials/` | `skeleton.html` (HTML shell), head meta, hreflang, theme vars, switcher, `blocks/` |
@@ -34,7 +34,7 @@ pytest                                   # SQLite in-memory (config.settings.tes
 TEST_DATABASE_URL=postgres://user@127.0.0.1:5432/db pytest --create-db   # PostgreSQL
 DJANGO_SETTINGS_MODULE=config.settings.test python manage.py makemigrations core novels news
 python manage.py makemessages -l vi -l en --ignore=venv/* --ignore=.venv/*
-python scripts/fill_en_po.py             # fills empty English msgstr from its dictionary
+python scripts/fill_en_po.py             # fills empty English msgstr from its dictionary (and replaces fuzzy guesses)
 python manage.py compilemessages --ignore=venv/* --ignore=.venv/*
 python manage.py setup_sites             # idempotent: locales, sites, sample pages, en translations
 ```
@@ -50,6 +50,8 @@ Migrations are never run automatically on container start.
   - A new page or snippet field needs a decision on translation: add it to `override_translatable_fields` as `SynchronizedField` (images, dates, authors, numbers, flags) or `TranslatableField` (text).
   - Translatable snippets use `TranslatableMixin`. Don't use tags for things that need translating.
 - **Page tree:** set `parent_page_types` / `subpage_types` on every new page type.
+- **Slugs:** ASCII only (`gia-vang`, not `giá-vàng`). Every page model starts with `AsciiSlugMixin` (`core/slugs.py`); `core/static/js/admin-slug.js` fixes Wagtail's preview, which turns "đ" into "dj". Old Vietnamese slugs: `python manage.py fix_slugs --apply` (creates redirects).
+- **Admin shortcuts:** "Truyện" / "Bài viết" listings are `PageListingViewSet`s in `novels/` and `news/wagtail_hooks.py`; a new episode is prefilled by `ReviewPage.next_episode_defaults`.
 - **UI strings:** wrap them in `{% translate %}` / `{% blocktranslate %}` with Vietnamese source text. Add the English text to `scripts/fill_en_po.py`, then run makemessages → fill_en_po → compilemessages.
 - **Light/dark:** `partials/theme_init.html` sets `.dark` on `<html>` before paint; `site.js` toggles it and saves it in localStorage. Style dark mode with the `.dark` tokens in the theme CSS, not with Tailwind `dark:` (that variant follows the OS only).
 - **Theme colours:** always validate with `hex_color_validator` (`^#[0-9A-Fa-f]{6}$`), because the values are injected into CSS.

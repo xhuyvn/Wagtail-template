@@ -1,11 +1,11 @@
 """Fill English msgstr for the UI strings (source language is Vietnamese).
 
 Run after makemessages:  python scripts/fill_en_po.py
-Only empty msgstr entries are filled, so manual edits are kept.
+Only empty msgstr entries are filled, so manual edits are kept. Fuzzy guesses from
+makemessages are replaced from the dictionary (or cleared).
 """
 from pathlib import Path
 
-import polib
 
 EN = {
     "Tiếng Việt": "Tiếng Việt", "English": "English",
@@ -49,24 +49,47 @@ EN = {
     "Về tác giả": "About the author", "Điều hướng chính": "Main navigation", "Trang chủ": "Home",
     "Tìm truyện, kỳ review…": "Search novels and reviews…", "Review truyện": "Novel reviews",
     "Đọc kỳ mới nhất": "Read the latest episode", "Tóm tắt": "Summary", "Tiến độ đọc": "Reading progress",
+    # Admin shortcuts
+    "Viết nhanh": "Quick actions", "Thêm truyện mới": "Add a novel", "Viết bài mới": "Write a post",
+    "Tất cả truyện": "All novels", "Tất cả bài viết": "All posts",
+    "Thêm kỳ review cho truyện": "Add an episode to a novel", "+ Kỳ %(n)s": "+ Episode %(n)s",
+    "Kỳ": "Episode", "+ Kỳ mới": "+ New episode", "Kỳ mới nhất": "Latest episode",
+    "Thêm kỳ review mới cho %(title)s": "Add a new review episode to %(title)s",
 }
 PLURALS = {
     "%(n)s phút đọc": ("%(n)s min read", "%(n)s min read"),
     "%(counter)s kết quả cho “%(query)s”": ("%(counter)s result for “%(query)s”", "%(counter)s results for “%(query)s”"),
 }
 
-path = Path(__file__).resolve().parent.parent / "locale" / "en" / "LC_MESSAGES" / "django.po"
-po = polib.pofile(str(path))
-for entry in po:
-    if entry.msgid_plural and entry.msgid in PLURALS and not any(entry.msgstr_plural.values()):
-        one, other = PLURALS[entry.msgid]
-        entry.msgstr_plural = {0: one, 1: other}
-    elif not entry.msgid_plural and not entry.msgstr and entry.msgid in EN:
-        entry.msgstr = EN[entry.msgid]
-    if "fuzzy" in entry.flags:
-        entry.flags.remove("fuzzy")
-po.metadata["Language"] = "en"
-po.metadata["Plural-Forms"] = "nplurals=2; plural=(n != 1);"
-po.save()
-missing = [e.msgid for e in po if not e.translated()]
-print(f"{path}: {len(po) - len(missing)}/{len(po)} translated", "missing:" if missing else "", missing or "")
+
+def main():
+    import polib
+
+    path = Path(__file__).resolve().parent.parent / "locale" / "en" / "LC_MESSAGES" / "django.po"
+    po = polib.pofile(str(path))
+    for entry in po:
+        # A fuzzy entry holds makemessages' guess from a *similar* msgid, which is usually
+        # wrong ("Tất cả truyện" -> "Novel author"): replace it, or clear it so it shows as missing.
+        fuzzy = "fuzzy" in entry.flags
+        if fuzzy:
+            entry.flags.remove("fuzzy")
+            entry.previous_msgid = entry.previous_msgid_plural = None
+        if entry.msgid_plural:
+            if entry.msgid in PLURALS and (fuzzy or not any(entry.msgstr_plural.values())):
+                one, other = PLURALS[entry.msgid]
+                entry.msgstr_plural = {0: one, 1: other}
+            elif fuzzy:
+                entry.msgstr_plural = {0: "", 1: ""}
+        elif entry.msgid in EN and (fuzzy or not entry.msgstr):
+            entry.msgstr = EN[entry.msgid]
+        elif fuzzy:
+            entry.msgstr = ""
+    po.metadata["Language"] = "en"
+    po.metadata["Plural-Forms"] = "nplurals=2; plural=(n != 1);"
+    po.save()
+    missing = [e.msgid for e in po if not e.translated()]
+    print(f"{path}: {len(po) - len(missing)}/{len(po)} translated", "missing:" if missing else "", missing or "")
+
+
+if __name__ == "__main__":
+    main()
