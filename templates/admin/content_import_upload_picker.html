@@ -1,0 +1,20 @@
+{# Hidden upload form for one "Import from …" button (see core.content_import.UploadPicker). #}
+<form method="post" enctype="multipart/form-data" hidden data-content-import-form="{{ picker.name }}">
+    {% csrf_token %}
+    <input type="file" name="{{ picker.field_name }}" accept="{{ picker.accept }}" data-content-import-input="{{ picker.name }}">
+</form>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        var input = document.querySelector('[data-content-import-input="{{ picker.name }}"]');
+        if (!input) return;
+        input.addEventListener("change", function () {
+            if (input.files.length) input.form.submit();
+        });
+        document.querySelectorAll('[data-content-import-picker="{{ picker.name }}"]').forEach(function (button) {
+            button.addEventListener("openPicker", function (event) {
+                event.preventDefault();
+                input.click();
+            });
+        });
+    });
+</script>

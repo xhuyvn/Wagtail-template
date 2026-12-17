@@ -3,6 +3,7 @@ Shared settings. Environment-specific values come from .env via django-environ.
 dev.py / production.py / test.py import from here.
 """
 
+import json
 from pathlib import Path
 
 import environ
@@ -44,6 +45,9 @@ INSTALLED_APPS = [
     "core",
     "novels",
     "news",
+    # Content import: must come before wagtail.admin, whose page create/edit templates it extends.
+    "wagtail_content_import",
+    "wagtail_content_import.pickers.google",
     # wagtail-localize: "wagtail_localize.locales" REPLACES "wagtail.locales"
     "wagtail_localize",
     "wagtail_localize.locales",
@@ -201,6 +205,17 @@ elif env("GOOGLE_TRANSLATE_PROJECT_ID", default=""):
             "PROJECT_ID": env("GOOGLE_TRANSLATE_PROJECT_ID"),
         },
     }
+
+# Content import (wagtail-content-import). Word (.docx) and Markdown (.md) uploads always
+# work; "Import from Google Docs" appears only when the Google Picker is configured.
+# The picker runs in the editor's browser, so it needs the OAuth client ID and project ID
+# (both public) but never the client secret.
+if env("GOOGLE_DOCS_CLIENT_ID", default="") and env("GOOGLE_DOCS_PICKER_API_KEY", default=""):
+    WAGTAILCONTENTIMPORT_GOOGLE_OAUTH_CLIENT_CONFIG = json.dumps({"web": {
+        "client_id": env("GOOGLE_DOCS_CLIENT_ID"),
+        "project_id": env("GOOGLE_DOCS_PROJECT_ID", default=""),
+    }})
+    WAGTAILCONTENTIMPORT_GOOGLE_PICKER_API_KEY = env("GOOGLE_DOCS_PICKER_API_KEY")
 
 # ---------------------------------------------------------------------------
 # Static & media

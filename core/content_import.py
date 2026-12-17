@@ -1,0 +1,266 @@
+"""Import an article body from Google Docs, Word (.docx) or Markdown (.md).
+
+wagtail-content-import parses a document into intermediate elements
+({"type": "heading" | "html" | "image" | "table", "value": ...}); ArticleMapper turns them
+into ArticleStreamBlock blocks, so all three formats follow the same writing rules
+(docs/content-import.md):
+
+- the first Heading 1 (Markdown "# ...") becomes the page title;
+- other Heading 1/2 -> H2 section, Heading 3 -> H3, Heading 4-6 -> H4;
+- a paragraph starting with ">" (or a Markdown blockquote) -> quote; a "— source" line as its
+  last line or as the next paragraph is the attribution;
+- a paragraph that is only a YouTube link -> YouTube block;
+- "[spoiler]" ... "[/spoiler]" (or "[spoiler: label]") on their own lines -> spoiler box;
+- images in a Google Doc -> image blocks (Word and Markdown images are skipped);
+- everything else (bold, italic, links, lists) stays as rich text.
+"""
+
+import logging
+import re
+from pathlib import Path
+
+from bs4 import BeautifulSoup, NavigableString
+from django.template.loader import render_to_string
+from django.utils.html import escape
+from django.utils.safestring import mark_safe
+from wagtail_content_import.models import ContentImportMixin
+from wagtail_content_import.parsers import get_docx_parser
+from wagtail_content_import.pickers import Picker
+
+from .blocks import youtube_video_id
+from .slugs import vi_slugify
+
+logger = logging.getLogger(__name__)
+
+# Keep in step with ArticleStreamBlock in core/blocks.py.
+PARAGRAPH_FEATURES = ["h2", "h3", "bold", "italic", "link", "ol", "ul", "hr"]
+SPOILER_FEATURES = ["bold", "italic", "link", "ol", "ul"]
+HEADING_LEVELS = {"h1": "h2", "h2": "h2", "h3": "h3", "h4": "h4", "h5": "h4", "h6": "h4"}
+SPOILER_OPEN = re.compile(r"^\[spoiler(?:\s*:\s*(?P<label>[^\]]*))?\]$", re.IGNORECASE)
+SPOILER_CLOSE = re.compile(r"^\[/spoiler\]$", re.IGNORECASE)
+ATTRIBUTION = re.compile(r"^(?:—|–|--?)\s*")
+MAX_UPLOAD_BYTES = 10 * 1024 * 1024
+# Never imported, not even as text.
+DROPPED_TAGS = {"script", "style", "iframe", "object", "embed", "noscript", "template"}
+
+
+class ArticleMapper:
+    """Map intermediate elements to ArticleStreamBlock (block name, value) pairs."""
+
+    def __init__(self):
+        # Imported here: the converters need the app registry, and this module is imported
+        # by page models while it is still loading.
+        from wagtail_content_import.mappers.converters import ImageConverter, RichTextConverter
+
+        self.paragraph = RichTextConverter("paragraph", features=PARAGRAPH_FEATURES)
+        self.spoiler_text = RichTextConverter("spoiler", features=SPOILER_FEATURES)
+        self.image = ImageConverter("image")
+
+    def map(self, elements, user=None, **kwargs):
+        self.blocks, self.buffer, self.spoiler = [], [], None
+        for element in elements:
+            kind = element.get("type")
+            if kind == "heading":
+                self._heading("h2", element["value"])
+            elif kind == "html":
+                for node in _top_level_nodes(element["value"]):
+                    self._node(node)
+            elif kind == "image":
+                self._image(element, user)
+            elif kind == "table":
+                rows = [" | ".join(cell.get_text() for cell in row) for row in element["value"].rows]
+                self._html("".join(f"<p>{escape(row)}</p>" for row in rows if row.strip(" |")))
+        if self.spoiler is not None:
+            self._close_spoiler()
+        self._flush()
+        return self.blocks
+
+    # --- one top-level HTML node --------------------------------------------------------
+    def _node(self, node):
+        name = node.name
+        text = node.get_text(" ", strip=True)
+        if name in HEADING_LEVELS:
+            if self.spoiler is not None:  # no heading blocks inside a spoiler box
+                self._html(f"<p><b>{escape(text)}</b></p>")
+            else:
+                self._heading(HEADING_LEVELS[name], text)
+        elif name == "blockquote":
+            self._quote(node.get_text("\n", strip=True))
+        elif name == "p" and (match := SPOILER_OPEN.match(text)):
+            self._open_spoiler(match.group("label"))
+        elif name == "p" and SPOILER_CLOSE.match(text):
+            if self.spoiler is not None:
+                self._close_spoiler()
+        elif name == "p" and self.spoiler is None and youtube_video_id(text):
+            self._flush()
+            self.blocks.append(("youtube", text))
+        elif name == "p" and text[:1] in "—–" and text and self._last_quote_without_source():
+            # Word/Google Docs: the "— source" line is usually its own paragraph after the quote.
+            self.blocks[-1][1]["attribution"] = ATTRIBUTION.sub("", text)[:255]
+        elif name == "p" and text.startswith(">"):
+            self._quote(node.get_text("\n", strip=True).lstrip(">").strip())
+        elif name == "p" and not text:
+            return  # empty paragraph
+        elif name == "img" or name in DROPPED_TAGS:
+            return  # images in Markdown/HTML are not fetched; add them in the editor
+        else:
+            self._html(str(node))
+
+    def _last_quote_without_source(self):
+        return (self.spoiler is None and not self.buffer and self.blocks
+                and self.blocks[-1][0] == "quote" and not self.blocks[-1][1]["attribution"])
+
+    # --- block builders -------------------------------------------------------------------
+    def _html(self, html):
+        (self.spoiler["parts"] if self.spoiler is not None else self.buffer).append(html)
+
+    def _flush(self):
+        if self.buffer:
+            block = self.paragraph({"value": "".join(self.buffer)})
+            if block[1].source.strip():
+                self.blocks.append(block)
+            self.buffer = []
+
+    def _heading(self, level, text):
+        text = (text or "").strip()
+        if text:
+            self._flush()
+            self.blocks.append(("heading", {"text": text[:255], "level": level}))
+
+    def _quote(self, text):
+        lines = [line.strip().lstrip(">").strip() for line in text.splitlines()]
+        lines = [line for line in lines if line]
+        if not lines:
+            return
+        attribution = ""
+        if len(lines) > 1 and ATTRIBUTION.match(lines[-1]):
+            attribution = ATTRIBUTION.sub("", lines.pop())
+        if self.spoiler is not None:
+            self._html(f"<p><i>{escape(' '.join(lines))}</i></p>")
+            return
+        self._flush()
+        self.blocks.append(("quote", {"quote": "\n".join(lines), "attribution": attribution[:255]}))
+
+    def _open_spoiler(self, label):
+        if self.spoiler is not None:
+            self._close_spoiler()
+        self._flush()
+        self.spoiler = {"label": (label or "").strip() or "Spoiler", "parts": []}
+
+    def _close_spoiler(self):
+        spoiler, self.spoiler = self.spoiler, None
+        content = self.spoiler_text({"value": "".join(spoiler["parts"])})[1]
+        if content.source.strip():
+            self.blocks.append(("spoiler", {"summary": spoiler["label"][:255], "content": content}))
+
+    def _image(self, element, user):
+        try:
+            _name, image = self.image(element, user=user)
+        except Exception:  # unreachable or non-image URL: skip it, keep importing
+            logger.warning("Content import: could not fetch image %s", element.get("value"), exc_info=True)
+            return
+        if image is not None:
+            self._flush()
+            self.blocks.append(("image", {"image": image, "caption": "", "display": "normal"}))
+
+
+def _top_level_nodes(html):
+    soup = BeautifulSoup(html or "", "html.parser")
+    for tag in soup.find_all(DROPPED_TAGS):
+        tag.decompose()
+    for child in soup.contents:
+        if isinstance(child, NavigableString):
+            if child.strip():
+                wrapper = soup.new_tag("p")
+                wrapper.string = str(child).strip()
+                yield wrapper
+        elif child.name:
+            yield child
+
+
+class ArticleImportMixin(ContentImportMixin):
+    """Page mixin: 'Import from …' buttons fill the title and the `body` StreamField."""
+
+    mapper_class = ArticleMapper
+
+    def update_from_import(self, parsed_doc, user):
+        elements = list(parsed_doc.get("elements") or [])
+        title = (parsed_doc.get("title") or "").strip()
+        if elements and elements[0].get("type") == "heading":
+            title = (elements.pop(0).get("value") or "").strip() or title
+        if title:
+            self.title = title[:255]
+        if not self.pk:  # never change the URL of an existing page
+            self.slug = vi_slugify(self.title)
+        stream_block = self.body.stream_block
+        self.body = [
+            (name, stream_block.child_blocks[name].normalize(value))
+            for name, value in self.mapper_class().map(elements, user=user)
+        ]
+
+
+# --- File upload pickers (Word, Markdown) -------------------------------------------------
+class UploadPicker(Picker):
+    """An 'Import from …' button that uploads a file from the editor's computer."""
+
+    js_template = "admin/content_import_upload_picker.html"
+    accept = ""
+    field_name = ""
+
+    def render_js_init(self, request):
+        return mark_safe(  # noqa: S308 - our own template
+            render_to_string(self.js_template, {"picker": self}, request=request)
+        )
+
+    def read(self, upload):
+        if upload.size > MAX_UPLOAD_BYTES:
+            raise ValueError("file too large")
+        return self.parse(upload)
+
+    class Media:
+        js = []
+
+
+class WordPicker(UploadPicker):
+    name = "word"
+    verbose_name = "Word (.docx)"
+    icon = "icon-doc-full"
+    accept = ".docx"
+    field_name = "word-doc"
+
+    def parse(self, upload):
+        return get_docx_parser()(upload.file).parse()
+
+
+class MarkdownPicker(UploadPicker):
+    name = "markdown"
+    verbose_name = "Markdown (.md)"
+    icon = "icon-doc-empty"
+    accept = ".md,.markdown,.txt"
+    field_name = "markdown-doc"
+
+    def parse(self, upload):
+        text = upload.read().decode("utf-8-sig")
+        return parse_markdown(text, fallback_title=Path(upload.name or "").stem)
+
+
+UPLOAD_PICKERS = [WordPicker(), MarkdownPicker()]
+
+# Spoiler markers must be paragraphs of their own even without blank lines around them.
+_MARKER_LINE = re.compile(r"^[ \t]*(\[/?spoiler[^\]\n]*\])[ \t]*$", re.IGNORECASE | re.MULTILINE)
+
+
+def parse_markdown(text, fallback_title=""):
+    import markdown
+
+    text = _MARKER_LINE.sub(r"\n\1\n", text)
+    html = markdown.markdown(text, extensions=["sane_lists"], output_format="html")
+    soup = BeautifulSoup(html, "html.parser")
+    elements = []
+    first = soup.find(True)
+    if first is not None and first.name == "h1":
+        elements.append({"type": "heading", "value": first.get_text(" ", strip=True)})
+        first.decompose()
+    # Raw HTML inside Markdown is cleaned to the allowed rich-text features by the mapper.
+    elements.append({"type": "html", "value": str(soup)})
+    return {"title": fallback_title, "elements": elements}
