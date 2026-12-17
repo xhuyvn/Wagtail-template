@@ -16,6 +16,7 @@ from wagtail_localize.fields import SynchronizedField, TranslatableField
 
 from core.blocks import ArticleStreamBlock
 from core.models import Genre, SeoMixin, SiteTemplateMixin
+from core.content_import import ArticleImportMixin
 from core.slugs import AsciiSlugMixin
 
 SCORE_VALIDATORS = [MinValueValidator(1), MaxValueValidator(10)]
@@ -292,7 +293,7 @@ class ReviewPageForm(WagtailAdminPageForm):
         return super().clean()
 
 
-class ReviewPage(AsciiSlugMixin, SiteTemplateMixin, SeoMixin, Page):
+class ReviewPage(ArticleImportMixin, AsciiSlugMixin, SiteTemplateMixin, SeoMixin, Page):
     og_type = "article"
     episode_number = models.PositiveIntegerField(verbose_name=_("Số kỳ"))
     chapter_from = models.PositiveIntegerField(null=True, blank=True, verbose_name=_("Từ chương"))

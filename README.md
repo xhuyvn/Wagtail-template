@@ -55,6 +55,7 @@ Tiếng Việt là ngôn ngữ mặc định (`/`), tiếng Anh ở `/en/` (wagt
 ├── scripts/                    # backup/restore, rclone, cloudflare-ips (DOCKER-USER), fill_en_po
 ├── traefik/traefik.example.yml
 ├── docs/cloudflare.md          # R2, Cache Rules, khoá origin, SSL
+├── docs/content-import.md      # nhập bài từ Google Docs / Word / Markdown
 ├── tests/                      # pytest
 ├── Dockerfile  docker-compose.yml  gunicorn.conf.py
 ├── requirements.txt  requirements-dev.txt  .env.example
@@ -139,6 +140,7 @@ Tiếng Việt là ngôn ngữ mặc định (`/`), tiếng Anh ở `/en/` (wagt
 * Migration chạy một lần bằng `docker compose run --rm web python manage.py migrate`, không chạy tự động khi container khởi động.
 * Sao lưu: `scripts/backup.sh` (`pg_dump` + `rclone sync` R2 → nơi khác; `no_check_bucket = true`), `scripts/restore.sh`.
 * Cloudflare (DNS, SSL Full strict, R2, Cache Rules, 2 cách khoá origin): **`docs/cloudflare.md`**.
+* Nhập bài từ Google Docs, Word (.docx), Markdown (.md): quy tắc định dạng và cách cấu hình Google Picker trong **`docs/content-import.md`**, file mẫu `docs/samples/review-episode.md`.
 
 ---
 

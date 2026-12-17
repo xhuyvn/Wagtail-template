@@ -1,11 +1,26 @@
-"""Admin hooks: the dashboard 'Quick actions' panel and Vietnamese-friendly slugs."""
+"""Admin hooks: dashboard quick actions, Vietnamese-friendly slugs, Word/Markdown import."""
 
+import logging
+
+from django.contrib import messages
+from django.shortcuts import redirect
 from django.templatetags.static import static
 from django.urls import reverse
 from django.utils.html import format_html
+from django.utils.translation import gettext as _
 from wagtail import hooks
 from wagtail.admin.ui.components import Component
 from wagtail.models import Locale
+from wagtail_content_import.utils import (
+    create_page_from_import,
+    is_importing,
+    set_importing,
+    update_page_from_import,
+)
+
+from .content_import import UPLOAD_PICKERS
+
+logger = logging.getLogger(__name__)
 
 RECENT_NOVELS = 6
 
@@ -63,3 +78,56 @@ def add_quick_actions(request, panels):
 @hooks.register("insert_editor_js")
 def vietnamese_slug_js():
     return format_html('<script src="{}"></script>', static("js/admin-slug.js"))
+
+
+# --- Content import: Word (.docx) and Markdown (.md) uploads ------------------------------
+# Google Docs comes from the wagtail_content_import.pickers.google app when configured.
+@hooks.register("register_content_import_picker", order=10)
+def word_import_picker():
+    return UPLOAD_PICKERS[0]
+
+
+@hooks.register("register_content_import_picker", order=11)
+def markdown_import_picker():
+    return UPLOAD_PICKERS[1]
+
+
+def _parse_upload(request):
+    """Parsed document from an upload picker, None if no file was sent, or False on error."""
+    for picker in UPLOAD_PICKERS:
+        upload = request.FILES.get(picker.field_name)
+        if upload is None:
+            continue
+        try:
+            return picker.read(upload)
+        except Exception:
+            logger.warning("Content import failed for %s", upload.name, exc_info=True)
+            messages.error(request, _("Không đọc được tệp “%(name)s”. Hãy kiểm tra định dạng tệp.") % {"name": upload.name})
+            return False
+    return None
+
+
+@hooks.register("before_create_page")
+def create_page_from_upload(request, parent_page, page_class):
+    if request.method != "POST" or not getattr(page_class, "can_import", False) or is_importing(request):
+        return None
+    parsed = _parse_upload(request)
+    if parsed is None:
+        return None
+    if parsed is False:
+        return redirect(request.get_full_path())
+    set_importing(request)
+    return create_page_from_import(request, parent_page, page_class, parsed)
+
+
+@hooks.register("before_edit_page")
+def edit_page_from_upload(request, page):
+    if request.method != "POST" or not getattr(page.specific_class, "can_import", False) or is_importing(request):
+        return None
+    parsed = _parse_upload(request)
+    if parsed is None:
+        return None
+    if parsed is False:
+        return redirect(request.get_full_path())
+    set_importing(request)
+    return update_page_from_import(request, page.specific, parsed)

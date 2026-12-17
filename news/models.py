@@ -13,6 +13,7 @@ from wagtail_localize.fields import SynchronizedField, TranslatableField
 
 from core.blocks import ArticleStreamBlock
 from core.models import SeoMixin, SiteTemplateMixin
+from core.content_import import ArticleImportMixin
 from core.slugs import AsciiSlugMixin
 
 
@@ -81,7 +82,7 @@ class PostPageTag(TaggedItemBase):
     content_object = ParentalKey("news.PostPage", related_name="tagged_items", on_delete=models.CASCADE)
 
 
-class PostPage(AsciiSlugMixin, SiteTemplateMixin, SeoMixin, Page):
+class PostPage(ArticleImportMixin, AsciiSlugMixin, SiteTemplateMixin, SeoMixin, Page):
     og_type = "article"
     date = models.DateField(default=timezone.localdate, verbose_name=_("Ngày xuất bản"))
     author = models.ForeignKey("core.Author", null=True, blank=True, on_delete=models.SET_NULL,

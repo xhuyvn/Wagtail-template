@@ -55,6 +55,7 @@ EN = {
     "Thêm kỳ review cho truyện": "Add an episode to a novel", "+ Kỳ %(n)s": "+ Episode %(n)s",
     "Kỳ": "Episode", "+ Kỳ mới": "+ New episode", "Kỳ mới nhất": "Latest episode",
     "Thêm kỳ review mới cho %(title)s": "Add a new review episode to %(title)s",
+    "Không đọc được tệp “%(name)s”. Hãy kiểm tra định dạng tệp.": "Could not read “%(name)s”. Check the file format.",
 }
 PLURALS = {
     "%(n)s phút đọc": ("%(n)s min read", "%(n)s min read"),

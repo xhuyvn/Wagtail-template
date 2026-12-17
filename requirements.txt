@@ -12,3 +12,8 @@ gunicorn==27.0.1                # WSGI server, independent of Django version
 psycopg[binary]==3.3.10         # PostgreSQL 18 compatible driver
 django-storages[s3]==1.14.6     # has NOT yet declared Django 6.1 support (classifiers stop at 5.1); S3Storage tested OK
 redis==8.2.1                    # client for django.core.cache.backends.redis.RedisCache
+
+# --- Content import (Google Docs, Word .docx, Markdown) ---
+wagtail-content-import==0.13.3  # classifiers list Wagtail 7; tested with 8.1 (tests/test_content_import.py)
+python-docx==1.2.0              # .docx parsing, used by wagtail-content-import
+Markdown==3.11.4                # .md -> HTML for the Markdown importer (core/content_import.py)

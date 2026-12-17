@@ -24,6 +24,7 @@ minor or major upgrade.
 | `core/static/css/theme-{aurora,aitech}.css` | site A "Aurora" and site B "AITECH24H" designs (ported from cms_local `web-template/`): plain CSS in `@layer components`, so they work with the dev Tailwind CDN too; theme art in `core/static/site_{a,b}/` |
 | `tailwind/input.css` | Tailwind v4, built by the standalone CLI in the Dockerfile, scans `templates/` only |
 | `locale/{vi,en}/` | `.po` files; msgids are Vietnamese |
+| `docs/content-import.md` | importing from Google Docs, Word, Markdown: writing rules and Google Picker setup |
 | `scripts/` | backup/restore, `cloudflare-ips.sh` (DOCKER-USER), `fill_en_po.py` |
 
 ## Commands
@@ -52,6 +53,7 @@ Migrations are never run automatically on container start.
 - **Page tree:** set `parent_page_types` / `subpage_types` on every new page type.
 - **Slugs:** ASCII only (`gia-vang`, not `giá-vàng`). Every page model starts with `AsciiSlugMixin` (`core/slugs.py`); `core/static/js/admin-slug.js` fixes Wagtail's preview, which turns "đ" into "dj". Old Vietnamese slugs: `python manage.py fix_slugs --apply` (creates redirects).
 - **Admin shortcuts:** "Truyện" / "Bài viết" listings are `PageListingViewSet`s in `novels/` and `news/wagtail_hooks.py`; a new episode is prefilled by `ReviewPage.next_episode_defaults`.
+- **Content import:** Google Docs / Word / Markdown fill `ReviewPage` and `PostPage` via `ArticleImportMixin` (`core/content_import.py`); writing rules and Google setup in `docs/content-import.md`. Keep `ArticleMapper` in step with `ArticleStreamBlock`. Never fetch image URLs from Markdown or Word (server-side request risk).
 - **UI strings:** wrap them in `{% translate %}` / `{% blocktranslate %}` with Vietnamese source text. Add the English text to `scripts/fill_en_po.py`, then run makemessages → fill_en_po → compilemessages.
 - **Light/dark:** `partials/theme_init.html` sets `.dark` on `<html>` before paint; `site.js` toggles it and saves it in localStorage. Style dark mode with the `.dark` tokens in the theme CSS, not with Tailwind `dark:` (that variant follows the OS only).
 - **Theme colours:** always validate with `hex_color_validator` (`^#[0-9A-Fa-f]{6}$`), because the values are injected into CSS.
