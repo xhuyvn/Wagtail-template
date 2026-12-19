@@ -86,6 +86,7 @@ class PostPageTag(TaggedItemBase):
 class PostPage(ArticleImportMixin, AsciiSlugMixin, SiteTemplateMixin, SeoMixin, Page):
     og_type = "article"
     writing_template_kind = "post"
+    writing_template_image_field = "feed_image"
     date = models.DateField(default=timezone.localdate, verbose_name=_("Ngày xuất bản"))
     author = models.ForeignKey("core.Author", null=True, blank=True, on_delete=models.SET_NULL,
                                related_name="+", verbose_name=_("Tác giả"))
