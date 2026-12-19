@@ -1,0 +1,13 @@
+{% load i18n %}
+<div class="article-checklist">
+    {% if value.title %}<p class="article-checklist__title">{{ value.title }}</p>{% endif %}
+    <ul>
+        {% for item in value.items %}
+            <li class="article-checklist__item{% if item.checked %} is-done{% endif %}">
+                <span class="article-checklist__box" aria-hidden="true">{% if item.checked %}✓{% endif %}</span>
+                <span class="sr-only">{% if item.checked %}{% translate "Đã xong" %}{% else %}{% translate "Chưa xong" %}{% endif %}:</span>
+                <span>{{ item.text }}</span>
+            </li>
+        {% endfor %}
+    </ul>
+</div>
