@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 17:34+0700\n"
+"POT-Creation-Date: 2026-12-19 17:59+0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -25,6 +25,35 @@ msgstr "Tiếng Việt"
 #: config/settings/base.py:183
 msgid "English"
 msgstr "English"
+
+#: core/admin_views.py:25 core/models.py:185
+msgid "Tên mẫu"
+msgstr "Template name"
+
+#: core/admin_views.py:26 core/models.py:188
+msgid "Dùng cho"
+msgstr "Use for"
+
+#: core/admin_views.py:27 core/models.py:186
+msgid "Mô tả"
+msgstr "Description"
+
+#: core/admin_views.py:32
+msgid "Đã có mẫu tên này. Hãy đặt tên khác."
+msgstr "A template with this name already exists. Choose another name."
+
+#: core/admin_views.py:50 core/admin_views.py:72 core/wagtail_hooks.py:206
+msgid "Lưu làm mẫu"
+msgstr "Save as template"
+
+#: core/admin_views.py:73
+msgid "Đang lưu…"
+msgstr "Saving…"
+
+#: core/admin_views.py:84
+#, python-format
+msgid "Đã lưu “%(page)s” thành mẫu “%(name)s”."
+msgstr "Saved “%(page)s” as the template “%(name)s”."
 
 #: core/blocks.py:55
 msgid "Chỉ chấp nhận URL video YouTube."
@@ -139,23 +168,11 @@ msgstr "Novel review episode"
 msgid "Bài viết tin tức"
 msgstr "News post"
 
-#: core/models.py:185
-msgid "Tên mẫu"
-msgstr "Template name"
-
-#: core/models.py:186
-msgid "Mô tả"
-msgstr "Description"
-
-#: core/models.py:188
-msgid "Dùng cho"
-msgstr "Use for"
-
 #: core/models.py:189
 msgid "Nội dung mẫu"
 msgstr "Template body"
 
-#: core/models.py:199 core/models.py:200 core/wagtail_hooks.py:174
+#: core/models.py:199 core/models.py:200 core/wagtail_hooks.py:180
 #: core/writing_templates.py:61
 msgid "Mẫu bài viết"
 msgstr "Writing templates"
@@ -168,7 +185,7 @@ msgstr "Highlight"
 msgid "Khung ghi chú"
 msgstr "Callout box"
 
-#: core/wagtail_hooks.py:123
+#: core/wagtail_hooks.py:129
 #, python-format
 msgid "Không đọc được tệp “%(name)s”. Hãy kiểm tra định dạng tệp."
 msgstr "Could not read “%(name)s”. Check the file format."
@@ -303,7 +320,7 @@ msgstr "Writer"
 msgid "Ảnh đại diện (tuỳ chọn)"
 msgstr "Featured image (optional)"
 
-#: novels/models.py:320 novels/models.py:343 novels/models.py:344
+#: novels/models.py:321 novels/models.py:343 novels/models.py:344
 msgid "Kỳ review"
 msgstr "Review episode"
 

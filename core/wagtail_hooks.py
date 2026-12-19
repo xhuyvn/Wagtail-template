@@ -11,6 +11,7 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from wagtail import hooks
 from wagtail.admin.ui.components import Component
+from wagtail.admin.widgets import Button
 from wagtail.models import Locale
 from wagtail.signals import init_new_page
 from wagtail.snippets.models import register_snippet
@@ -25,7 +26,12 @@ from wagtail_content_import.utils import (
 from .content_import import UPLOAD_PICKERS
 from .models import WritingTemplate
 from .rich_text import register_features
-from .writing_templates import apply_template, remember
+from .writing_templates import (
+    apply_template,
+    can_save_as_template,
+    remember,
+    save_as_template_url,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -179,3 +185,34 @@ class WritingTemplateViewSet(SnippetViewSet):
 
 
 register_snippet(WritingTemplateViewSet)
+
+
+# --- "Lưu làm mẫu": save a page as a writing template -------------------------------------
+@hooks.register("register_admin_urls")
+def register_writing_template_urls():
+    from django.urls import path
+
+    from .admin_views import SaveAsTemplateView
+
+    return [
+        path("mau-bai-viet/tu-trang/<int:page_id>/", SaveAsTemplateView.as_view(),
+             name="writing_template_from_page"),
+    ]
+
+
+def _save_as_template_button(page, user, priority):
+    if can_save_as_template(page, user):
+        yield Button(
+            gettext_lazy("Lưu làm mẫu"), save_as_template_url(page),
+            icon_name="doc-full", priority=priority,
+        )
+
+
+@hooks.register("register_page_header_buttons")
+def save_as_template_header_button(page, user, view_name=None, next_url=None):
+    yield from _save_as_template_button(page, user, priority=35)
+
+
+@hooks.register("register_page_listing_more_buttons")
+def save_as_template_listing_button(page, user, next_url=None):
+    yield from _save_as_template_button(page, user, priority=25)

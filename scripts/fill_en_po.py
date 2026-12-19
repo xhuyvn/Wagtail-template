@@ -64,6 +64,9 @@ EN = {
     "Mẫu bài viết": "Writing templates", "Tên mẫu": "Template name", "Mô tả": "Description",
     "Dùng cho": "Use for", "Nội dung mẫu": "Template body", "Mọi loại bài": "All article types",
     "Kỳ review truyện": "Novel review episode", "Bài viết tin tức": "News post", "Bắt đầu trống": "Start blank",
+    "Lưu làm mẫu": "Save as template", "Đang lưu…": "Saving…",
+    "Đã có mẫu tên này. Hãy đặt tên khác.": "A template with this name already exists. Choose another name.",
+    "Đã lưu “%(page)s” thành mẫu “%(name)s”.": "Saved “%(page)s” as the template “%(name)s”.",
     "Chọn một mẫu để bắt đầu với bố cục có sẵn. Biểu mẫu sẽ tải lại, nên hãy chọn trước khi viết.":
         "Pick a template to start from a ready-made layout. The form reloads, so choose before you write.",
 }
