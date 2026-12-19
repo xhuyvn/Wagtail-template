@@ -178,3 +178,43 @@ def ensure_starter_templates():
         )
         created += was_created
     return created
+
+
+# --- "Lưu làm mẫu": save an existing page's body as a new template --------------------------
+def can_save_as_template(page, user):
+    """Article pages only; the user needs to add templates and to edit the page."""
+    page_class = page.specific_class
+    return (
+        template_kind(page_class) is not None
+        and user.has_perm("core.add_writingtemplate")
+        and page.permissions_for_user(user).can_edit()
+    )
+
+
+def save_as_template_url(page):
+    from django.urls import reverse
+
+    return reverse("writing_template_from_page", args=(page.pk,))
+
+
+def unique_template_name(base):
+    from .models import WritingTemplate
+
+    base = base[:90].strip() or "Mẫu"
+    name, n = base, 2
+    while WritingTemplate.objects.filter(name=name).exists():
+        name, n = f"{base} ({n})", n + 1
+    return name
+
+
+def make_template_from_page(page, name, kind, description=""):
+    """Copy the page's latest content (the draft if there is one) into a new WritingTemplate."""
+    from .models import WritingTemplate
+
+    content = page.specific.get_latest_revision_as_object() if page.latest_revision_id else page.specific
+    return WritingTemplate.objects.create(
+        name=name,
+        kind=kind,
+        description=description,
+        body=[(child.block_type, child.value) for child in content.body],
+    )

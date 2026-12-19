@@ -175,3 +175,76 @@ def test_imported_images_use_a_valid_display_choice(db, superuser, monkeypatch):
 def test_picture_css_keeps_layout(db):
     css = open("core/static/css/app.css", encoding="utf-8").read()
     assert "picture { display: contents; }" in css
+
+
+# --- "Lưu làm mẫu" (save a page as a template) ---------------------------------------------
+@pytest.fixture
+def post_with_body(category):
+    return category.add_child(instance=PostPage(
+        title="Bai mau goc", slug="bai-mau-goc",
+        body=[("heading", {"text": "MARKER-SAVED-HEADING", "level": "h2"}),
+              ("paragraph", "<p>MARKER-SAVED-TEXT</p>")],
+    ))
+
+
+def save_url(page):
+    return reverse("writing_template_from_page", args=(page.pk,))
+
+
+def test_edit_page_and_explorer_offer_save_as_template(admin_client, post_with_body, category):
+    html = admin_client.get(reverse("wagtailadmin_pages:edit", args=(post_with_body.pk,))).content.decode()
+    assert save_url(post_with_body) in html
+    html = admin_client.get(reverse("wagtailadmin_explore", args=(category.pk,))).content.decode()
+    assert save_url(post_with_body) in html
+    # not offered for other page types
+    html = admin_client.get(reverse("wagtailadmin_pages:edit", args=(category.pk,))).content.decode()
+    assert "/mau-bai-viet/tu-trang/" not in html
+
+
+def test_save_as_template_form_is_prefilled(admin_client, post_with_body):
+    html = admin_client.get(save_url(post_with_body)).content.decode()
+    assert 'value="Bai mau goc"' in html
+    assert '<option value="post" selected>' in html
+
+
+def test_save_as_template_creates_template_from_the_draft(admin_client, post_with_body):
+    draft = post_with_body.get_latest_revision_as_object() if post_with_body.latest_revision_id else post_with_body
+    draft.body = list(draft.body.raw_data) + [{"type": "paragraph", "value": "<p>MARKER-DRAFT-ONLY</p>"}]
+    draft.save_revision()
+
+    response = admin_client.post(save_url(post_with_body), {"name": "Mau tu bai", "kind": "all", "description": "x"})
+    template = WritingTemplate.objects.get(name="Mau tu bai")
+    assert response.status_code == 302
+    assert response["Location"] == reverse("wagtailsnippets_core_writingtemplate:edit", args=(template.pk,))
+    assert template.kind == "all"
+    text = str(template.body)
+    assert "MARKER-SAVED-HEADING" in text and "MARKER-SAVED-TEXT" in text and "MARKER-DRAFT-ONLY" in text
+    # the new template is offered on the add forms of both page types
+    assert template in WritingTemplate.for_kind("review")
+
+
+def test_save_as_template_rejects_a_duplicate_name(admin_client, post_with_body):
+    response = admin_client.post(save_url(post_with_body), {"name": "Tin nhanh", "kind": "post"})
+    assert response.status_code == 200
+    assert WritingTemplate.objects.filter(name="Tin nhanh").count() == 1
+
+
+def test_suggested_name_is_unique(admin_client, post_with_body):
+    WritingTemplate.objects.create(name="Bai mau goc", kind="post")
+    html = admin_client.get(save_url(post_with_body)).content.decode()
+    assert 'value="Bai mau goc (2)"' in html
+
+
+def test_save_as_template_needs_permission(client_a, post_with_body, category):
+    from django.contrib.auth import get_user_model
+    from django.contrib.auth.models import Group
+
+    editor = get_user_model().objects.create_user("editor-only", password="x-" + "y" * 20)
+    editor.groups.add(Group.objects.get(name="Editors"))  # can edit pages, cannot add snippets
+    client_a.force_login(editor)
+    before = WritingTemplate.objects.count()
+    for page in (post_with_body, category):
+        # Wagtail's admin turns PermissionDenied into a redirect to the dashboard with a message
+        response = client_a.post(save_url(page), {"name": "Khong duoc", "kind": "all"})
+        assert response.status_code == 302 and response["Location"] == ADMIN
+    assert WritingTemplate.objects.count() == before

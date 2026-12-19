@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 17:34+0700\n"
+"POT-Creation-Date: 2026-12-19 17:59+0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -24,6 +24,35 @@ msgstr ""
 
 #: config/settings/base.py:183
 msgid "English"
+msgstr ""
+
+#: core/admin_views.py:25 core/models.py:185
+msgid "Tên mẫu"
+msgstr ""
+
+#: core/admin_views.py:26 core/models.py:188
+msgid "Dùng cho"
+msgstr ""
+
+#: core/admin_views.py:27 core/models.py:186
+msgid "Mô tả"
+msgstr ""
+
+#: core/admin_views.py:32
+msgid "Đã có mẫu tên này. Hãy đặt tên khác."
+msgstr ""
+
+#: core/admin_views.py:50 core/admin_views.py:72 core/wagtail_hooks.py:206
+msgid "Lưu làm mẫu"
+msgstr ""
+
+#: core/admin_views.py:73
+msgid "Đang lưu…"
+msgstr ""
+
+#: core/admin_views.py:84
+#, python-format
+msgid "Đã lưu “%(page)s” thành mẫu “%(name)s”."
 msgstr ""
 
 #: core/blocks.py:55
@@ -139,23 +168,11 @@ msgstr ""
 msgid "Bài viết tin tức"
 msgstr ""
 
-#: core/models.py:185
-msgid "Tên mẫu"
-msgstr ""
-
-#: core/models.py:186
-msgid "Mô tả"
-msgstr ""
-
-#: core/models.py:188
-msgid "Dùng cho"
-msgstr ""
-
 #: core/models.py:189
 msgid "Nội dung mẫu"
 msgstr ""
 
-#: core/models.py:199 core/models.py:200 core/wagtail_hooks.py:174
+#: core/models.py:199 core/models.py:200 core/wagtail_hooks.py:180
 #: core/writing_templates.py:61
 msgid "Mẫu bài viết"
 msgstr ""
@@ -168,7 +185,7 @@ msgstr ""
 msgid "Khung ghi chú"
 msgstr ""
 
-#: core/wagtail_hooks.py:123
+#: core/wagtail_hooks.py:129
 #, python-format
 msgid "Không đọc được tệp “%(name)s”. Hãy kiểm tra định dạng tệp."
 msgstr ""
@@ -303,7 +320,7 @@ msgstr ""
 msgid "Ảnh đại diện (tuỳ chọn)"
 msgstr ""
 
-#: novels/models.py:320 novels/models.py:343 novels/models.py:344
+#: novels/models.py:321 novels/models.py:343 novels/models.py:344
 msgid "Kỳ review"
 msgstr ""
 
