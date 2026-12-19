@@ -1,5 +1,7 @@
 """Writing templates (core/writing_templates.py) and responsive images in the front-end templates."""
 
+import re
+
 import pytest
 from django.urls import reverse
 from wagtail.images.models import Image
@@ -248,3 +250,54 @@ def test_save_as_template_needs_permission(client_a, post_with_body, category):
         response = client_a.post(save_url(page), {"name": "Khong duoc", "kind": "all"})
         assert response.status_code == 302 and response["Location"] == ADMIN
     assert WritingTemplate.objects.count() == before
+
+
+# --- template image and page description ----------------------------------------------------
+@pytest.fixture
+def cover(db):
+    return Image.objects.create(title="cover", file=get_test_image_file(size=(800, 450)))
+
+
+def test_template_prefills_feature_image_and_description(admin_client, novel, category, cover):
+    template = WritingTemplate.objects.create(
+        name="Co anh", kind="all", image=cover, page_description="MARKER-PAGE-DESCRIPTION",
+        body=[("paragraph", "<p>x</p>")],
+    )
+    for url, field in ((add_post_url(category, mau=template.pk), "feed_image"),
+                       (add_review_url(novel, mau=template.pk), "cover_override")):
+        html = admin_client.get(url).content.decode()
+        assert "MARKER-PAGE-DESCRIPTION" in html  # search_description on the promote tab
+        assert f'name="{field}" value="{cover.pk}"' in html
+    # the picker shows a thumbnail, the template note and the page description
+    html = admin_client.get(add_post_url(category)).content.decode()
+    assert "writing-templates__thumb" in html and "admin-writing-templates.css" in html
+    assert "MARKER-PAGE-DESCRIPTION" in html
+
+
+def test_template_without_image_keeps_the_page_empty(admin_client, category, post_template):
+    html = admin_client.get(add_post_url(category, mau=post_template.pk)).content.decode()
+    assert 'name="feed_image"' in html
+    assert not re.search(r'name="feed_image" value="\d', html)
+
+
+def test_starter_templates_have_a_page_description(db):
+    for spec in STARTER_TEMPLATES:
+        assert WritingTemplate.objects.get(name=spec["name"]).page_description == spec["page_description"]
+    # an existing starter without one gets it; an edited one keeps the edit
+    WritingTemplate.objects.filter(name="Tin nhanh").update(page_description="")
+    WritingTemplate.objects.filter(name="Bài phân tích").update(page_description="edited")
+    ensure_starter_templates()
+    assert WritingTemplate.objects.get(name="Tin nhanh").page_description
+    assert WritingTemplate.objects.get(name="Bài phân tích").page_description == "edited"
+
+
+def test_save_as_template_copies_image_and_description(admin_client, novel, cover):
+    episode = ReviewPage.objects.child_of(novel).first().specific
+    episode.cover_override = cover
+    episode.search_description = "MARKER-EPISODE-DESCRIPTION"
+    episode.save_revision()
+    admin_client.post(reverse("writing_template_from_page", args=(episode.pk,)),
+                      {"name": "Tu ky review", "kind": "review"})
+    template = WritingTemplate.objects.get(name="Tu ky review")
+    assert template.image == cover
+    assert template.page_description == "MARKER-EPISODE-DESCRIPTION"

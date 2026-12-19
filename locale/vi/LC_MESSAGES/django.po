@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 17:59+0700\n"
+"POT-Creation-Date: 2026-12-19 22:26+0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -168,12 +168,30 @@ msgstr ""
 msgid "Bài viết tin tức"
 msgstr ""
 
-#: core/models.py:189
+#: core/models.py:191 news/models.py:94
+msgid "Ảnh đại diện"
+msgstr ""
+
+#: core/models.py:192
+msgid "Điền sẵn ảnh đại diện của bài mới và hiện trong danh sách chọn mẫu."
+msgstr ""
+
+#: core/models.py:195
+msgid "Mô tả bài viết"
+msgstr ""
+
+#: core/models.py:196
+msgid ""
+"Điền sẵn ô “Search description” của bài mới: đoạn mô tả hiện ở thẻ bài và "
+"trong kết quả tìm kiếm."
+msgstr ""
+
+#: core/models.py:198
 msgid "Nội dung mẫu"
 msgstr ""
 
-#: core/models.py:199 core/models.py:200 core/wagtail_hooks.py:180
-#: core/writing_templates.py:61
+#: core/models.py:210 core/models.py:211 core/wagtail_hooks.py:180
+#: core/writing_templates.py:72
 msgid "Mẫu bài viết"
 msgstr ""
 
@@ -200,27 +218,23 @@ msgstr ""
 msgid "Chuyên mục"
 msgstr ""
 
-#: news/models.py:89 news/wagtail_hooks.py:58 novels/models.py:306
+#: news/models.py:90 news/wagtail_hooks.py:58 novels/models.py:307
 msgid "Ngày xuất bản"
 msgstr ""
 
-#: news/models.py:91 templates/site_a/novels/novel_page.html:21
+#: news/models.py:92 templates/site_a/novels/novel_page.html:21
 msgid "Tác giả"
 msgstr ""
 
-#: news/models.py:93
-msgid "Ảnh đại diện"
-msgstr ""
-
-#: news/models.py:94 news/wagtail_hooks.py:59
+#: news/models.py:95 news/wagtail_hooks.py:59
 msgid "Tin nổi bật"
 msgstr ""
 
-#: news/models.py:96 novels/models.py:313
+#: news/models.py:97 novels/models.py:314
 msgid "Nội dung"
 msgstr ""
 
-#: news/models.py:119 news/models.py:120 news/wagtail_hooks.py:51
+#: news/models.py:120 news/models.py:121 news/wagtail_hooks.py:51
 msgid "Bài viết"
 msgstr ""
 
@@ -292,48 +306,48 @@ msgstr ""
 msgid "Truyện"
 msgstr ""
 
-#: novels/models.py:300 novels/wagtail_hooks.py:48
+#: novels/models.py:301 novels/wagtail_hooks.py:48
 msgid "Số kỳ"
 msgstr ""
 
-#: novels/models.py:301
+#: novels/models.py:302
 msgid "Từ chương"
 msgstr ""
 
-#: novels/models.py:302
+#: novels/models.py:303
 msgid "Đến chương"
 msgstr ""
 
-#: novels/models.py:304 templates/site_a/novels/review_page.html:23
+#: novels/models.py:305 templates/site_a/novels/review_page.html:23
 msgid "Điểm kỳ này"
 msgstr ""
 
-#: novels/models.py:305
+#: novels/models.py:306
 msgid "Có spoiler"
 msgstr ""
 
-#: novels/models.py:308
+#: novels/models.py:309
 msgid "Người viết"
 msgstr ""
 
-#: novels/models.py:311
+#: novels/models.py:312
 msgid "Ảnh đại diện (tuỳ chọn)"
 msgstr ""
 
-#: novels/models.py:321 novels/models.py:343 novels/models.py:344
+#: novels/models.py:322 novels/models.py:344 novels/models.py:345
 msgid "Kỳ review"
 msgstr ""
 
-#: novels/models.py:371
+#: novels/models.py:372
 msgid "Chương kết thúc phải lớn hơn hoặc bằng chương bắt đầu."
 msgstr ""
 
-#: novels/models.py:378
+#: novels/models.py:379
 #, python-format
 msgid "Số kỳ %(n)s đã tồn tại trong truyện này."
 msgstr ""
 
-#: novels/models.py:392 novels/wagtail_hooks.py:33
+#: novels/models.py:393 novels/wagtail_hooks.py:33
 #: templates/site_a/novels/_review_card.html:8
 #: templates/site_a/novels/_review_card.html:19
 #: templates/site_a/novels/novel_page.html:61
@@ -343,7 +357,7 @@ msgstr ""
 msgid "Kỳ"
 msgstr ""
 
-#: novels/models.py:395 templates/site_a/novels/novel_page.html:61
+#: novels/models.py:396 templates/site_a/novels/novel_page.html:61
 msgid "chương"
 msgstr ""
 
@@ -422,7 +436,11 @@ msgid ""
 "trước khi viết."
 msgstr ""
 
-#: templates/admin/writing_template_panel.html:13
+#: templates/admin/writing_template_panel.html:15
+msgid "Mô tả bài:"
+msgstr ""
+
+#: templates/admin/writing_template_panel.html:21
 msgid "Bắt đầu trống"
 msgstr ""
 

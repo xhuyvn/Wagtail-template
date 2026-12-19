@@ -1,16 +1,23 @@
-{% load i18n %}
+{% load i18n wagtailadmin_tags wagtailimages_tags %}
 <div class="writing-templates" data-testid="writing-templates">
     <p class="help">{% translate "Chọn một mẫu để bắt đầu với bố cục có sẵn. Biểu mẫu sẽ tải lại, nên hãy chọn trước khi viết." %}</p>
-    <ul class="writing-templates__list" style="display:flex;flex-wrap:wrap;gap:.5rem;list-style:none;padding:0;margin:.75rem 0 0">
+    <ul class="writing-templates__list">
         {% for choice in choices %}
             <li>
-                <a class="button button-small{% if not choice.active %} button-secondary{% endif %}"
-                   href="{{ choice.url }}"{% if choice.active %} aria-current="true"{% endif %}
-                   title="{{ choice.template.description }}">{{ choice.template.name }}</a>
+                <a class="writing-templates__card{% if choice.active %} is-active{% endif %}" href="{{ choice.url }}"{% if choice.active %} aria-current="true"{% endif %}>
+                    {% if choice.template.image %}
+                        {% image choice.template.image fill-320x180 class="writing-templates__thumb" alt="" %}
+                    {% else %}
+                        <span class="writing-templates__thumb writing-templates__thumb--empty" aria-hidden="true">{% icon name="doc-full" %}</span>
+                    {% endif %}
+                    <span class="writing-templates__name">{{ choice.template.name }}</span>
+                    {% if choice.template.description %}<span class="writing-templates__desc">{{ choice.template.description }}</span>{% endif %}
+                    {% if choice.template.page_description %}<span class="writing-templates__page-desc"><b>{% translate "Mô tả bài:" %}</b> {{ choice.template.page_description|truncatechars:140 }}</span>{% endif %}
+                </a>
             </li>
         {% endfor %}
-        {% if using_template %}
-            <li><a class="button button-small button-secondary" href="{{ blank_url }}">{% translate "Bắt đầu trống" %}</a></li>
-        {% endif %}
     </ul>
+    {% if using_template %}
+        <p><a class="button button-small button-secondary" href="{{ blank_url }}">{% translate "Bắt đầu trống" %}</a></p>
+    {% endif %}
 </div>

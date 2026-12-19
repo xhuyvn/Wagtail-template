@@ -1,0 +1,50 @@
+/* "Mẫu bài viết" picker on the add-page form (templates/admin/writing_template_panel.html). */
+.writing-templates__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    gap: .75rem;
+    list-style: none;
+    padding: 0;
+    margin: .75rem 0;
+}
+.writing-templates__card {
+    display: flex;
+    flex-direction: column;
+    gap: .25rem;
+    height: 100%;
+    padding: .5rem .5rem .75rem;
+    border: 1px solid var(--w-color-border-field-default);
+    border-radius: .375rem;
+    color: var(--w-color-text-context);
+    text-decoration: none;
+}
+.writing-templates__card:hover,
+.writing-templates__card:focus-visible {
+    border-color: var(--w-color-border-field-hover);
+    color: var(--w-color-text-context);
+}
+.writing-templates__card.is-active {
+    border-color: var(--w-color-text-link-default);
+    box-shadow: 0 0 0 1px var(--w-color-text-link-default);
+}
+.writing-templates__thumb {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: .25rem;
+    margin-bottom: .25rem;
+}
+.writing-templates__thumb--empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--w-color-surface-field-inactive);
+    color: var(--w-color-text-placeholder);
+}
+.writing-templates__thumb--empty .icon { width: 2rem; height: 2rem; }
+.writing-templates__name { font-weight: 700; }
+.writing-templates__card.is-active .writing-templates__name { color: var(--w-color-text-link-default); }
+.writing-templates__desc,
+.writing-templates__page-desc { font-size: .8125rem; line-height: 1.4; color: var(--w-color-text-meta); }

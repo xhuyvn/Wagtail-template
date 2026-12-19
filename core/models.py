@@ -186,12 +186,23 @@ class WritingTemplate(models.Model):
     description = models.CharField(max_length=255, blank=True, verbose_name=_("Mô tả"))
     kind = models.CharField(max_length=10, choices=KIND_CHOICES, default=KIND_ALL,
                             verbose_name=_("Dùng cho"))
+    image = models.ForeignKey(
+        "wagtailimages.Image", null=True, blank=True, on_delete=models.SET_NULL, related_name="+",
+        verbose_name=_("Ảnh đại diện"),
+        help_text=_("Điền sẵn ảnh đại diện của bài mới và hiện trong danh sách chọn mẫu."),
+    )
+    page_description = models.TextField(
+        blank=True, verbose_name=_("Mô tả bài viết"),
+        help_text=_("Điền sẵn ô “Search description” của bài mới: đoạn mô tả hiện ở thẻ bài và trong kết quả tìm kiếm."),
+    )
     body = StreamField(ArticleStreamBlock(), blank=True, verbose_name=_("Nội dung mẫu"))
 
     panels = [
         FieldPanel("name"),
         FieldPanel("description"),
         FieldPanel("kind"),
+        FieldPanel("image"),
+        FieldPanel("page_description"),
         FieldPanel("body"),
     ]
 

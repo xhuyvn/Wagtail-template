@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 17:59+0700\n"
+"POT-Creation-Date: 2026-12-19 22:26+0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -168,12 +168,33 @@ msgstr "Novel review episode"
 msgid "Bài viết tin tức"
 msgstr "News post"
 
-#: core/models.py:189
+#: core/models.py:191 news/models.py:94
+msgid "Ảnh đại diện"
+msgstr "Featured image"
+
+#: core/models.py:192
+msgid "Điền sẵn ảnh đại diện của bài mới và hiện trong danh sách chọn mẫu."
+msgstr ""
+"Prefills the new page's featured image and is shown in the template picker."
+
+#: core/models.py:195
+msgid "Mô tả bài viết"
+msgstr "Page description"
+
+#: core/models.py:196
+msgid ""
+"Điền sẵn ô “Search description” của bài mới: đoạn mô tả hiện ở thẻ bài và "
+"trong kết quả tìm kiếm."
+msgstr ""
+"Prefills the new page's “Search description”: the summary shown on article "
+"cards and in search results."
+
+#: core/models.py:198
 msgid "Nội dung mẫu"
 msgstr "Template body"
 
-#: core/models.py:199 core/models.py:200 core/wagtail_hooks.py:180
-#: core/writing_templates.py:61
+#: core/models.py:210 core/models.py:211 core/wagtail_hooks.py:180
+#: core/writing_templates.py:72
 msgid "Mẫu bài viết"
 msgstr "Writing templates"
 
@@ -200,27 +221,23 @@ msgstr "News home (Site B)"
 msgid "Chuyên mục"
 msgstr "Section"
 
-#: news/models.py:89 news/wagtail_hooks.py:58 novels/models.py:306
+#: news/models.py:90 news/wagtail_hooks.py:58 novels/models.py:307
 msgid "Ngày xuất bản"
 msgstr "Publish date"
 
-#: news/models.py:91 templates/site_a/novels/novel_page.html:21
+#: news/models.py:92 templates/site_a/novels/novel_page.html:21
 msgid "Tác giả"
 msgstr "Author"
 
-#: news/models.py:93
-msgid "Ảnh đại diện"
-msgstr "Featured image"
-
-#: news/models.py:94 news/wagtail_hooks.py:59
+#: news/models.py:95 news/wagtail_hooks.py:59
 msgid "Tin nổi bật"
 msgstr "Featured"
 
-#: news/models.py:96 novels/models.py:313
+#: news/models.py:97 novels/models.py:314
 msgid "Nội dung"
 msgstr "Body"
 
-#: news/models.py:119 news/models.py:120 news/wagtail_hooks.py:51
+#: news/models.py:120 news/models.py:121 news/wagtail_hooks.py:51
 msgid "Bài viết"
 msgstr "Article"
 
@@ -292,48 +309,48 @@ msgstr "Summary (spoiler-free)"
 msgid "Truyện"
 msgstr "Novel"
 
-#: novels/models.py:300 novels/wagtail_hooks.py:48
+#: novels/models.py:301 novels/wagtail_hooks.py:48
 msgid "Số kỳ"
 msgstr "Episode number"
 
-#: novels/models.py:301
+#: novels/models.py:302
 msgid "Từ chương"
 msgstr "From chapter"
 
-#: novels/models.py:302
+#: novels/models.py:303
 msgid "Đến chương"
 msgstr "To chapter"
 
-#: novels/models.py:304 templates/site_a/novels/review_page.html:23
+#: novels/models.py:305 templates/site_a/novels/review_page.html:23
 msgid "Điểm kỳ này"
 msgstr "Episode score"
 
-#: novels/models.py:305
+#: novels/models.py:306
 msgid "Có spoiler"
 msgstr "Contains spoilers"
 
-#: novels/models.py:308
+#: novels/models.py:309
 msgid "Người viết"
 msgstr "Writer"
 
-#: novels/models.py:311
+#: novels/models.py:312
 msgid "Ảnh đại diện (tuỳ chọn)"
 msgstr "Featured image (optional)"
 
-#: novels/models.py:321 novels/models.py:343 novels/models.py:344
+#: novels/models.py:322 novels/models.py:344 novels/models.py:345
 msgid "Kỳ review"
 msgstr "Review episode"
 
-#: novels/models.py:371
+#: novels/models.py:372
 msgid "Chương kết thúc phải lớn hơn hoặc bằng chương bắt đầu."
 msgstr "The last chapter must be ≥ the first chapter."
 
-#: novels/models.py:378
+#: novels/models.py:379
 #, python-format
 msgid "Số kỳ %(n)s đã tồn tại trong truyện này."
 msgstr "Episode %(n)s already exists for this novel."
 
-#: novels/models.py:392 novels/wagtail_hooks.py:33
+#: novels/models.py:393 novels/wagtail_hooks.py:33
 #: templates/site_a/novels/_review_card.html:8
 #: templates/site_a/novels/_review_card.html:19
 #: templates/site_a/novels/novel_page.html:61
@@ -343,7 +360,7 @@ msgstr "Episode %(n)s already exists for this novel."
 msgid "Kỳ"
 msgstr "Episode"
 
-#: novels/models.py:395 templates/site_a/novels/novel_page.html:61
+#: novels/models.py:396 templates/site_a/novels/novel_page.html:61
 msgid "chương"
 msgstr "chapters"
 
@@ -425,7 +442,11 @@ msgstr ""
 "Pick a template to start from a ready-made layout. The form reloads, so "
 "choose before you write."
 
-#: templates/admin/writing_template_panel.html:13
+#: templates/admin/writing_template_panel.html:15
+msgid "Mô tả bài:"
+msgstr "Page description:"
+
+#: templates/admin/writing_template_panel.html:21
 msgid "Bắt đầu trống"
 msgstr "Start blank"
 

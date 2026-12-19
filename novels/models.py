@@ -297,6 +297,7 @@ class ReviewPageForm(WagtailAdminPageForm):
 class ReviewPage(ArticleImportMixin, AsciiSlugMixin, SiteTemplateMixin, SeoMixin, Page):
     og_type = "article"
     writing_template_kind = "review"
+    writing_template_image_field = "cover_override"
     episode_number = models.PositiveIntegerField(verbose_name=_("Số kỳ"))
     chapter_from = models.PositiveIntegerField(null=True, blank=True, verbose_name=_("Từ chương"))
     chapter_to = models.PositiveIntegerField(null=True, blank=True, verbose_name=_("Đến chương"))

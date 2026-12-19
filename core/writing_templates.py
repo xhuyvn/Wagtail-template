@@ -7,7 +7,9 @@ Flow (Wagtail has no hook that changes a new page before its form is built):
    template's body into it, so the form opens pre-filled. Nothing is saved until the editor saves.
 3. ``WritingTemplatePanel`` on the add form lists the templates that fit the page type.
 
-A page type opts in with ``writing_template_kind = "review"`` / ``"post"`` and a ``body`` field.
+A page type opts in with ``writing_template_kind = "review"`` / ``"post"`` and a ``body`` field;
+``writing_template_image_field`` names its featured-image field. A template also carries an image
+(copied into that field) and a page description (copied into ``search_description``).
 """
 
 from contextvars import ContextVar
@@ -25,6 +27,10 @@ _chosen = ContextVar("writing_template", default=None)
 
 def template_kind(page_class):
     return getattr(page_class, "writing_template_kind", None)
+
+
+def image_field(page_class):
+    return getattr(page_class, "writing_template_image_field", None)
 
 
 def templates_for(page_class):
@@ -52,6 +58,11 @@ def apply_template(sender, page, parent=None, **kwargs):
     if template is None or template_kind(type(page)) is None:
         return
     page.body = [(child.block_type, child.value) for child in template.body]
+    field = image_field(type(page))
+    if field and template.image_id:
+        setattr(page, f"{field}_id", template.image_id)
+    if template.page_description:
+        page.search_description = template.page_description
 
 
 class WritingTemplatePanel(Panel):
@@ -64,9 +75,12 @@ class WritingTemplatePanel(Panel):
     class BoundPanel(Panel.BoundPanel):
         template_name = "admin/writing_template_panel.html"
 
+        class Media:
+            css = {"all": ["css/admin-writing-templates.css"]}
+
         @cached_property
         def templates(self):
-            return list(templates_for(self.panel.model))
+            return list(templates_for(self.panel.model).select_related("image"))
 
         def is_shown(self):
             return (
@@ -107,6 +121,7 @@ STARTER_TEMPLATES = [
         "name": "Review một kỳ",
         "kind": "review",
         "description": "Tóm tắt, điểm nhấn, chấm điểm và phần spoiler cho một kỳ review.",
+        "page_description": "[1–2 câu: kỳ này đọc chương nào, điều đáng chú ý nhất, có spoiler hay không.]",
         "body": [
             _p("[Mở đầu 2–3 câu: kỳ này nói về chương nào, cảm nhận chung.]"),
             _h("Tóm tắt"),
@@ -133,6 +148,7 @@ STARTER_TEMPLATES = [
         "name": "Tin nhanh",
         "kind": "post",
         "description": "Sapo, diễn biến, trích dẫn và bảng số liệu cho một tin ngắn.",
+        "page_description": "[Một câu tóm tắt tin: ai, làm gì, khi nào, ở đâu.]",
         "body": [
             ("paragraph", "<p><b>[Sapo: ai, làm gì, khi nào, ở đâu — một câu.]</b></p>"),
             _h("Diễn biến"),
@@ -150,6 +166,7 @@ STARTER_TEMPLATES = [
         "name": "Bài phân tích",
         "kind": "all",
         "description": "Bối cảnh, phân tích, kết luận — dùng được cho cả review và tin tức.",
+        "page_description": "[1–2 câu: bài phân tích điều gì và kết luận chính.]",
         "body": [
             ("paragraph", '<div class="callout">[Tóm tắt nhanh: 3 ý chính của bài.]</div>'),
             _h("Bối cảnh"),
@@ -167,16 +184,22 @@ STARTER_TEMPLATES = [
 
 
 def ensure_starter_templates():
-    """Create the starter templates that are missing (by name); never overwrite edits."""
+    """Create the starter templates that are missing (by name); never overwrite edits.
+
+    An existing starter template with no page description gets the starter one (added later).
+    """
     from .models import WritingTemplate
 
     created = 0
     for spec in STARTER_TEMPLATES:
-        _template, was_created = WritingTemplate.objects.get_or_create(
+        template, was_created = WritingTemplate.objects.get_or_create(
             name=spec["name"],
-            defaults={"kind": spec["kind"], "description": spec["description"], "body": spec["body"]},
+            defaults={key: spec[key] for key in ("kind", "description", "page_description", "body")},
         )
         created += was_created
+        if not was_created and not template.page_description:
+            template.page_description = spec["page_description"]
+            template.save(update_fields=["page_description"])
     return created
 
 
@@ -208,13 +231,17 @@ def unique_template_name(base):
 
 
 def make_template_from_page(page, name, kind, description=""):
-    """Copy the page's latest content (the draft if there is one) into a new WritingTemplate."""
+    """Copy the page's latest content (the draft if there is one) into a new WritingTemplate:
+    body, featured image and search description."""
     from .models import WritingTemplate
 
     content = page.specific.get_latest_revision_as_object() if page.latest_revision_id else page.specific
+    field = image_field(type(content))
     return WritingTemplate.objects.create(
         name=name,
         kind=kind,
         description=description,
+        image_id=getattr(content, f"{field}_id", None) if field else None,
+        page_description=content.search_description,
         body=[(child.block_type, child.value) for child in content.body],
     )

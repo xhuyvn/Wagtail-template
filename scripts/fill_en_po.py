@@ -65,6 +65,9 @@ EN = {
     "Dùng cho": "Use for", "Nội dung mẫu": "Template body", "Mọi loại bài": "All article types",
     "Kỳ review truyện": "Novel review episode", "Bài viết tin tức": "News post", "Bắt đầu trống": "Start blank",
     "Lưu làm mẫu": "Save as template", "Đang lưu…": "Saving…",
+    "Mô tả bài viết": "Page description", "Mô tả bài:": "Page description:",
+    "Điền sẵn ảnh đại diện của bài mới và hiện trong danh sách chọn mẫu.": "Prefills the new page's featured image and is shown in the template picker.",
+    "Điền sẵn ô “Search description” của bài mới: đoạn mô tả hiện ở thẻ bài và trong kết quả tìm kiếm.": "Prefills the new page's “Search description”: the summary shown on article cards and in search results.",
     "Đã có mẫu tên này. Hãy đặt tên khác.": "A template with this name already exists. Choose another name.",
     "Đã lưu “%(page)s” thành mẫu “%(name)s”.": "Saved “%(page)s” as the template “%(name)s”.",
     "Chọn một mẫu để bắt đầu với bố cục có sẵn. Biểu mẫu sẽ tải lại, nên hãy chọn trước khi viết.":
