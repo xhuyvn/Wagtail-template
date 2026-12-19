@@ -1,0 +1,16 @@
+{% load i18n %}
+<div class="writing-templates" data-testid="writing-templates">
+    <p class="help">{% translate "Chọn một mẫu để bắt đầu với bố cục có sẵn. Biểu mẫu sẽ tải lại, nên hãy chọn trước khi viết." %}</p>
+    <ul class="writing-templates__list" style="display:flex;flex-wrap:wrap;gap:.5rem;list-style:none;padding:0;margin:.75rem 0 0">
+        {% for choice in choices %}
+            <li>
+                <a class="button button-small{% if not choice.active %} button-secondary{% endif %}"
+                   href="{{ choice.url }}"{% if choice.active %} aria-current="true"{% endif %}
+                   title="{{ choice.template.description }}">{{ choice.template.name }}</a>
+            </li>
+        {% endfor %}
+        {% if using_template %}
+            <li><a class="button button-small button-secondary" href="{{ blank_url }}">{% translate "Bắt đầu trống" %}</a></li>
+        {% endif %}
+    </ul>
+</div>

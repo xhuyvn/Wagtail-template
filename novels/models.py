@@ -18,6 +18,7 @@ from core.blocks import ArticleStreamBlock
 from core.models import Genre, SeoMixin, SiteTemplateMixin
 from core.content_import import ArticleImportMixin
 from core.slugs import AsciiSlugMixin
+from core.writing_templates import WritingTemplatePanel
 
 SCORE_VALIDATORS = [MinValueValidator(1), MaxValueValidator(10)]
 
@@ -295,6 +296,7 @@ class ReviewPageForm(WagtailAdminPageForm):
 
 class ReviewPage(ArticleImportMixin, AsciiSlugMixin, SiteTemplateMixin, SeoMixin, Page):
     og_type = "article"
+    writing_template_kind = "review"
     episode_number = models.PositiveIntegerField(verbose_name=_("Số kỳ"))
     chapter_from = models.PositiveIntegerField(null=True, blank=True, verbose_name=_("Từ chương"))
     chapter_to = models.PositiveIntegerField(null=True, blank=True, verbose_name=_("Đến chương"))
@@ -312,6 +314,7 @@ class ReviewPage(ArticleImportMixin, AsciiSlugMixin, SiteTemplateMixin, SeoMixin
 
     base_form_class = ReviewPageForm
     content_panels = Page.content_panels + [
+        WritingTemplatePanel(),
         MultiFieldPanel([
             FieldRowPanel([FieldPanel("episode_number"), FieldPanel("chapter_from"), FieldPanel("chapter_to")]),
             FieldRowPanel([FieldPanel("score"), FieldPanel("has_spoiler")]),

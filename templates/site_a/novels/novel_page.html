@@ -7,7 +7,7 @@
         <canvas class="au-particles" data-particles="16" aria-hidden="true"></canvas>
         <div class="relative mx-auto w-48 sm:w-full">
             <div class="aspect-[2/3] overflow-hidden rounded-[18px] border border-[var(--au-gold)] shadow-[var(--au-shadow)]">
-                {% if page.cover %}{% image page.cover fill-440x660 format-webp class="au-img" fetchpriority="high" %}{% else %}<div class="au-placeholder"></div>{% endif %}
+                {% if page.cover %}{% picture page.cover fill-{220x330,440x660} format-{avif,webp} sizes="(min-width: 640px) 280px, 192px" class="au-img" fetchpriority="high" %}{% else %}<div class="au-placeholder"></div>{% endif %}
             </div>
         </div>
         <div class="au-rise relative flex flex-col justify-center">

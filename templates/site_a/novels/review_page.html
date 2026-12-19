@@ -7,7 +7,7 @@
         {% include "site_a/novels/_breadcrumb.html" %}
         <div class="au-glass au-corners relative mt-5 overflow-hidden rounded-[30px]">
             <div class="relative min-h-[360px] sm:min-h-[440px]">
-                {% with img=page.card_image %}{% if img %}{% image img fill-1600x700-c50 format-webp class="au-img absolute inset-0" alt="" fetchpriority="high" %}{% else %}<div aria-hidden="true" class="au-hero-art"></div>{% endif %}{% endwith %}
+                {% with img=page.card_image %}{% if img %}{% picture img fill-{800x350,1200x525,1600x700}-c50 format-{avif,webp} sizes="(min-width: 1024px) 1000px, 100vw" class="au-img absolute inset-0" alt="" fetchpriority="high" %}{% else %}<div aria-hidden="true" class="au-hero-art"></div>{% endif %}{% endwith %}
                 <div aria-hidden="true" class="au-hero-fade"></div>
                 <div aria-hidden="true" class="au-hero-veil"></div>
                 <div aria-hidden="true" class="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[var(--au-bg)] to-transparent"></div>

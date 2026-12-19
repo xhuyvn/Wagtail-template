@@ -184,7 +184,7 @@ class ArticleMapper:
             return
         if image is not None:
             self._flush()
-            self.blocks.append(("image", {"image": image, "caption": "", "display": "normal"}))
+            self.blocks.append(("image", {"image": image, "caption": "", "display": "center"}))
 
 
 def _task_items(ul):
