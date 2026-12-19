@@ -12,6 +12,8 @@ into ArticleStreamBlock blocks, so all three formats follow the same writing rul
 - a paragraph that is only a YouTube link -> YouTube block;
 - "[spoiler]" ... "[/spoiler]" (or "[spoiler: label]") on their own lines -> spoiler box;
 - images in a Google Doc -> image blocks (Word and Markdown images are skipped);
+- tables (Word, Google Docs, Markdown "| a | b |") -> table block, first row as header;
+- a list whose items all start with "[ ]" or "[x]" (Markdown task list) -> checklist block;
 - everything else (bold, italic, links, lists) stays as rich text.
 """
 
@@ -27,7 +29,7 @@ from wagtail_content_import.models import ContentImportMixin
 from wagtail_content_import.parsers import get_docx_parser
 from wagtail_content_import.pickers import Picker
 
-from .blocks import youtube_video_id
+from .blocks import table_value, youtube_video_id
 from .rich_text import ARTICLE_FEATURES, SPOILER_FEATURES
 from .slugs import vi_slugify
 
@@ -38,6 +40,7 @@ PARAGRAPH_FEATURES = ARTICLE_FEATURES
 HEADING_LEVELS = {"h1": "h2", "h2": "h2", "h3": "h3", "h4": "h4", "h5": "h4", "h6": "h4"}
 SPOILER_OPEN = re.compile(r"^\[spoiler(?:\s*:\s*(?P<label>[^\]]*))?\]$", re.IGNORECASE)
 SPOILER_CLOSE = re.compile(r"^\[/spoiler\]$", re.IGNORECASE)
+TASK_ITEM = re.compile(r"^\[(?P<mark>[ xX])\]\s+(?P<text>.+)$")
 ATTRIBUTION = re.compile(r"^(?:—|–|--?)\s*")
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 # Never imported, not even as text.
@@ -68,8 +71,8 @@ class ArticleMapper:
             elif kind == "image":
                 self._image(element, user)
             elif kind == "table":
-                rows = [" | ".join(cell.get_text() for cell in row) for row in element["value"].rows]
-                self._html("".join(f"<p>{escape(row)}</p>" for row in rows if row.strip(" |")))
+                rows = [[cell.get_text().strip() for cell in row] for row in element["value"].rows]
+                self._table(rows, header=True)
         if self.spoiler is not None:
             self._close_spoiler()
         self._flush()
@@ -86,6 +89,16 @@ class ArticleMapper:
                 self._heading(HEADING_LEVELS[name], text)
         elif name == "blockquote":
             self._quote(node.get_text("\n", strip=True))
+        elif name == "table":
+            rows = [
+                [cell.get_text(" ", strip=True) for cell in tr.find_all(["th", "td"])]
+                for tr in node.find_all("tr")
+            ]
+            first = node.find("tr")
+            self._table(rows, header=bool(first and first.find("th")))
+        elif name == "ul" and self.spoiler is None and (items := _task_items(node)):
+            self._flush()
+            self.blocks.append(("checklist", {"title": "", "items": items}))
         elif name == "p" and (match := SPOILER_OPEN.match(text)):
             self._open_spoiler(match.group("label"))
         elif name == "p" and SPOILER_CLOSE.match(text):
@@ -153,6 +166,16 @@ class ArticleMapper:
         if content.source.strip():
             self.blocks.append(("spoiler", {"summary": spoiler["label"][:255], "content": content}))
 
+    def _table(self, rows, header):
+        rows = [row for row in rows if any(cell for cell in row)]
+        if not rows:
+            return
+        if self.spoiler is not None:  # spoilers hold rich text only: keep the rows as lines
+            self._html("".join(f"<p>{escape(' | '.join(row))}</p>" for row in rows))
+            return
+        self._flush()
+        self.blocks.append(("table", table_value(rows, header=header)))
+
     def _image(self, element, user):
         try:
             _name, image = self.image(element, user=user)
@@ -162,6 +185,17 @@ class ArticleMapper:
         if image is not None:
             self._flush()
             self.blocks.append(("image", {"image": image, "caption": "", "display": "normal"}))
+
+
+def _task_items(ul):
+    """Items of a "[ ] text" / "[x] text" list (Markdown task list), or None for a normal list."""
+    items = []
+    for li in ul.find_all("li", recursive=False):
+        match = TASK_ITEM.match(li.get_text(" ", strip=True))
+        if not match:
+            return None
+        items.append({"text": match.group("text")[:255], "checked": match.group("mark") != " "})
+    return items or None
 
 
 def _top_level_nodes(html):
@@ -229,7 +263,39 @@ class WordPicker(UploadPicker):
     field_name = "word-doc"
 
     def parse(self, upload):
-        return get_docx_parser()(upload.file).parse()
+        return _ordered_docx_parser()(upload.file).parse()
+
+
+def _ordered_docx_parser():
+    """The stock DocxParser reads paragraphs only and silently drops tables; this one keeps
+    paragraphs and tables in document order (python-docx iter_inner_content)."""
+    from docx.table import Table as DocxTable
+    from wagtail_content_import.parsers.tables import Cell, Table
+
+    base = get_docx_parser()
+
+    class OrderedDocxParser(base):
+        def parse(self):
+            title = self.document.core_properties.title
+            elements = []
+            for item in self.document.iter_inner_content():
+                if isinstance(item, DocxTable):
+                    rows = [[Cell(cell.text) for cell in row.cells] for row in item.rows]
+                    elements.append({"type": "table", "value": Table(rows)})
+                    continue
+                style = item.style.name if item.style is not None else ""
+                if style == "Heading 1":
+                    element = {"type": "heading", "value": item.text}
+                    title = title or item.text
+                elif style[:-1] == "Heading ":
+                    element = self.paragraph_to_html(item, outer_tag="h" + style[-1])
+                else:
+                    element = self.paragraph_to_html(item)
+                if element["value"]:
+                    elements.append(element)
+            return {"title": title, "elements": elements}
+
+    return OrderedDocxParser
 
 
 class MarkdownPicker(UploadPicker):
@@ -254,7 +320,7 @@ def parse_markdown(text, fallback_title=""):
     import markdown
 
     text = _MARKER_LINE.sub(r"\n\1\n", text)
-    html = markdown.markdown(text, extensions=["sane_lists"], output_format="html")
+    html = markdown.markdown(text, extensions=["sane_lists", "tables"], output_format="html")
     soup = BeautifulSoup(html, "html.parser")
     elements = []
     first = soup.find(True)

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 16:26+0700\n"
+"POT-Creation-Date: 2026-12-19 17:04+0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,44 +18,64 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: config/settings/base.py:181
+#: config/settings/base.py:182
 msgid "Tiếng Việt"
 msgstr ""
 
-#: config/settings/base.py:182
+#: config/settings/base.py:183
 msgid "English"
 msgstr ""
 
-#: core/blocks.py:53
+#: core/blocks.py:55
 msgid "Chỉ chấp nhận URL video YouTube."
 msgstr ""
 
-#: core/blocks.py:68 core/blocks.py:104
+#: core/blocks.py:70 core/blocks.py:106 core/blocks.py:129
 msgid "Tiêu đề"
 msgstr ""
 
-#: core/blocks.py:77
+#: core/blocks.py:79
 msgid "Trích dẫn"
 msgstr ""
 
-#: core/blocks.py:78 templates/site_a/novels/novel_page.html:24
+#: core/blocks.py:80 templates/site_a/novels/novel_page.html:24
 msgid "Nguồn"
 msgstr ""
 
-#: core/blocks.py:87 core/blocks.py:100
+#: core/blocks.py:89 core/blocks.py:102
 msgid "Chú thích"
 msgstr ""
 
-#: core/blocks.py:89
+#: core/blocks.py:91
 msgid "Toàn chiều rộng"
 msgstr ""
 
-#: core/blocks.py:89
+#: core/blocks.py:91
 msgid "Căn giữa"
 msgstr ""
 
-#: core/blocks.py:113
+#: core/blocks.py:115
 msgid "Nhãn"
+msgstr ""
+
+#: core/blocks.py:124
+msgid "Việc cần làm"
+msgstr ""
+
+#: core/blocks.py:125 templates/partials/blocks/checklist.html:8
+msgid "Đã xong"
+msgstr ""
+
+#: core/blocks.py:130
+msgid "Mục"
+msgstr ""
+
+#: core/blocks.py:134
+msgid "Danh sách kiểm"
+msgstr ""
+
+#: core/blocks.py:192
+msgid "Bảng"
 msgstr ""
 
 #: core/models.py:14
@@ -107,11 +127,11 @@ msgstr ""
 msgid "Thể loại"
 msgstr ""
 
-#: core/rich_text.py:36
+#: core/rich_text.py:41
 msgid "Tô sáng"
 msgstr ""
 
-#: core/rich_text.py:56
+#: core/rich_text.py:61
 msgid "Khung ghi chú"
 msgstr ""
 
@@ -369,6 +389,10 @@ msgstr[1] ""
 #: templates/default/search.html:14 templates/site_a/search.html:20
 #: templates/site_b/search.html:20
 msgid "Không tìm thấy kết quả nào."
+msgstr ""
+
+#: templates/partials/blocks/checklist.html:8
+msgid "Chưa xong"
 msgstr ""
 
 #: templates/partials/blocks/spoiler.html:3

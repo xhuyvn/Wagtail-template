@@ -30,7 +30,8 @@ The same rules apply to all three formats.
 | A paragraph that is only a YouTube link | YouTube video |
 | `[spoiler]` on its own line … `[/spoiler]` on its own line | Collapsible spoiler box. Give it a label with `[spoiler: Kết truyện]` |
 | Images in a Google Doc | Image blocks (added to the Wagtail image library) |
-| Tables | Plain lines, one per row, cells separated by a vertical bar |
+| Tables (Word, Google Docs, Markdown pipe tables) | Table block; the first row is the header. Inside a spoiler: plain lines, cells separated by a vertical bar |
+| A bulleted list whose items all start with `[ ]` or `[x]` (Markdown `- [ ] Đọc chương 1`) | Checklist; `[x]` items are ticked |
 
 Not imported, so add them in the editor after importing:
 
@@ -39,7 +40,8 @@ Not imported, so add them in the editor after importing:
 - Colours, fonts, underline, text alignment and other styling. The site's design takes care of these.
 - Raw HTML in Markdown. Only the formatting listed above is kept, and `<script>`, `<iframe>`
   and similar tags are removed.
-- Headings or quotes inside a spoiler. They become bold and italic text there.
+- Headings or quotes inside a spoiler. They become bold and italic text there. Checklists inside a
+  spoiler stay a normal bulleted list.
 
 If the document has no Heading 1 at the top, the title comes from the Google Doc's name, the
 Word document's *Title* property, or the Markdown file name. You can edit it before saving.

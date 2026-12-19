@@ -58,3 +58,18 @@ html.lightbox-open { overflow: hidden; }
 .theme-toggle__light { display: none; }
 .dark .theme-toggle__dark { display: none; }
 .dark .theme-toggle__light { display: contents; }
+
+/* Checklist and table blocks (core/blocks.py) */
+.article-checklist { border: 1px solid color-mix(in srgb, var(--primary-color) 30%, transparent); border-radius: .5rem; padding: .9em 1.1em; }
+.article-checklist__title { font-weight: 700; margin-bottom: .5em; }
+.article-checklist ul { list-style: none; padding: 0; margin: 0; }
+.article-checklist__item { display: flex; gap: .6em; align-items: flex-start; padding: .2em 0; }
+.article-checklist__box { flex: none; width: 1.15em; height: 1.15em; margin-top: .3em; border: 2px solid var(--primary-color); border-radius: .25em; display: inline-flex; align-items: center; justify-content: center; font-size: .8em; font-weight: 700; line-height: 1; color: #fff; }
+.article-checklist__item.is-done .article-checklist__box { background: var(--primary-color); }
+.article-checklist__item.is-done > span:last-child { text-decoration: line-through; opacity: .7; }
+.article-table { overflow-x: auto; }
+.article-table table { width: 100%; border-collapse: collapse; font-size: .95em; }
+.article-table caption { caption-side: bottom; font-size: .875rem; opacity: .75; margin-top: .5em; text-align: left; }
+.article-table th, .article-table td { border: 1px solid color-mix(in srgb, currentColor 18%, transparent); padding: .5em .75em; text-align: left; vertical-align: top; }
+.article-table thead th { background: color-mix(in srgb, var(--primary-color) 14%, transparent); font-weight: 700; }
+.article-table tbody tr:nth-child(even) { background: color-mix(in srgb, currentColor 4%, transparent); }

@@ -59,6 +59,8 @@ EN = {
     "Tin tức": "News", "Viết bài vào chuyên mục": "Write in a section", "+ Bài mới": "+ New post",
     "Viết bài mới trong %(title)s": "Write a new post in %(title)s",
     "Tô sáng": "Highlight", "Khung ghi chú": "Callout box",
+    "Danh sách kiểm": "Checklist", "Đã xong": "Done", "Chưa xong": "Not done", "Mục": "Items", "Bảng": "Table",
+    "Việc cần làm": "Task",
 }
 PLURALS = {
     "%(n)s bài": ("%(n)s post", "%(n)s posts"),
