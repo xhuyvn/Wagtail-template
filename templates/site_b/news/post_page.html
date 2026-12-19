@@ -14,7 +14,7 @@
         </div>
         {% if page.feed_image %}
         <figure>
-            <div class="aspect-video overflow-hidden rounded-[14px] border ai-border">{% image page.feed_image fill-1280x720 format-webp class="ai-img" fetchpriority="high" %}</div>
+            <div class="aspect-video overflow-hidden rounded-[14px] border ai-border">{% picture page.feed_image fill-{640x360,960x540,1280x720} format-{avif,webp} sizes="(min-width: 1024px) 620px, 100vw" class="ai-img" fetchpriority="high" %}</div>
         </figure>
         {% endif %}
     </header>

@@ -45,7 +45,7 @@
     </div>
     <div class="grid gap-x-10 gap-y-8 lg:grid-cols-[1.5fr_1fr]">
         <article class="group relative">
-            <div class="aspect-video overflow-hidden rounded-[14px]">{% if lead.feed_image %}{% image lead.feed_image fill-1280x720 format-webp class="ai-img" alt="" fetchpriority="high" %}{% else %}<div class="ai-placeholder"></div>{% endif %}</div>
+            <div class="aspect-video overflow-hidden rounded-[14px]">{% if lead.feed_image %}{% picture lead.feed_image fill-{640x360,960x540,1280x720} format-{avif,webp} sizes="(min-width: 1024px) 60vw, 100vw" class="ai-img" alt="" fetchpriority="high" %}{% else %}<div class="ai-placeholder"></div>{% endif %}</div>
             <div class="mt-5">
                 <div class="flex flex-wrap items-center gap-2">
                     {% if lead.is_featured %}<span class="ai-chip ai-chip-mint">{% translate "Nổi bật" %}</span>{% endif %}
@@ -73,7 +73,7 @@
                 {% if cat.search_description %}<p class="mt-5 max-w-[52ch] text-lg ai-muted">{{ cat.search_description }}</p>{% elif cat.intro %}<div class="rich-text mt-5 max-w-[52ch] text-lg ai-muted">{{ cat.intro|richtext }}</div>{% endif %}
                 <a href="{% pageurl cat %}" class="ai-btn-signal mt-8">{% translate "Xem chuyên mục" %} {% include "partials/icon.html" with name="arrow" cls="size-4" %}</a>
             </div>
-            <div class="aspect-[4/3] overflow-hidden rounded-[14px]">{% if first.feed_image %}{% image first.feed_image fill-960x720 format-webp loading="lazy" class="ai-img" alt="" %}{% else %}<div class="ai-placeholder"></div>{% endif %}</div>
+            <div class="aspect-[4/3] overflow-hidden rounded-[14px]">{% if first.feed_image %}{% picture first.feed_image fill-{480x360,960x720} format-{avif,webp} sizes="(min-width: 1024px) 40vw, 100vw" loading="lazy" class="ai-img" alt="" %}{% else %}<div class="ai-placeholder"></div>{% endif %}</div>
         </div>
         <ol class="ai-trace mt-14 grid gap-8 md:grid-cols-3">
             {% for post in block.posts|slice:":3" %}

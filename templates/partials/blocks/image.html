@@ -1,5 +1,5 @@
 {% load wagtailimages_tags %}
 <figure class="article-figure article-figure--{{ value.display }}">
-    {% if value.display == "full" %}{% image value.image width-1600 format-webp loading="lazy" decoding="async" %}{% else %}{% image value.image max-900x900 format-webp loading="lazy" decoding="async" %}{% endif %}
+    {% if value.display == "full" %}{% picture value.image width-{640,960,1280,1600} format-{avif,webp} sizes="(min-width: 768px) 720px, 100vw" loading="lazy" decoding="async" %}{% else %}{% picture value.image max-{450x450,900x900} format-{avif,webp} sizes="(min-width: 768px) 720px, 100vw" loading="lazy" decoding="async" %}{% endif %}
     {% if value.caption %}<figcaption>{{ value.caption }}</figcaption>{% endif %}
 </figure>

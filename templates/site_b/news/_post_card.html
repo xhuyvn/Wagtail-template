@@ -7,11 +7,11 @@
         <h3 class="text-base font-semibold leading-snug ai-text ai-hover"><a href="{% pageurl post %}" class="ai-stretched">{{ post.title }}</a></h3>
         <span class="ai-label mt-1.5 flex gap-3 ai-muted"><span>{{ cat_label }}</span><span>{% blocktranslate count n=post|reading_time %}{{ n }} phút đọc{% plural %}{{ n }} phút đọc{% endblocktranslate %}</span></span>
     </div>
-    <div class="aspect-[4/3] w-24 shrink-0 overflow-hidden rounded-lg">{% if post.feed_image %}{% image post.feed_image fill-192x144 format-webp loading="lazy" class="ai-img" alt="" %}{% else %}<div class="ai-placeholder"></div>{% endif %}</div>
+    <div class="aspect-[4/3] w-24 shrink-0 overflow-hidden rounded-lg">{% if post.feed_image %}{% picture post.feed_image fill-{96x72,192x144} format-{avif,webp} sizes="96px" loading="lazy" class="ai-img" alt="" %}{% else %}<div class="ai-placeholder"></div>{% endif %}</div>
 </article>
 {% elif variant == "feature" %}
 <article class="ai-card ai-lift group relative grid overflow-hidden md:grid-cols-[1.15fr_1fr]">
-    <div class="aspect-video overflow-hidden md:aspect-auto md:min-h-[320px]">{% if post.feed_image %}{% image post.feed_image fill-1100x700 format-webp class="ai-img" alt="" %}{% else %}<div class="ai-placeholder"></div>{% endif %}</div>
+    <div class="aspect-video overflow-hidden md:aspect-auto md:min-h-[320px]">{% if post.feed_image %}{% picture post.feed_image fill-{550x350,1100x700} format-{avif,webp} sizes="(min-width: 768px) 55vw, 100vw" class="ai-img" alt="" %}{% else %}<div class="ai-placeholder"></div>{% endif %}</div>
     <div class="flex flex-col p-5 sm:p-7">
         <div class="flex flex-wrap items-center gap-2">
             {% if post.is_featured %}<span class="ai-chip ai-chip-mint">{% translate "Nổi bật" %}</span>{% endif %}
@@ -25,7 +25,7 @@
 </article>
 {% elif variant == "side" %}
 <article class="ai-card ai-lift group relative grid grid-cols-[42%_1fr] overflow-hidden">
-    <div class="relative min-h-36 min-w-0 overflow-hidden">{% if post.feed_image %}{% image post.feed_image fill-440x330 format-webp loading="lazy" class="ai-img absolute inset-0" alt="" %}{% else %}<div class="ai-placeholder absolute inset-0"></div>{% endif %}</div>
+    <div class="relative min-h-36 min-w-0 overflow-hidden">{% if post.feed_image %}{% picture post.feed_image fill-{220x165,440x330} format-{avif,webp} sizes="(min-width: 768px) 220px, 42vw" loading="lazy" class="ai-img absolute inset-0" alt="" %}{% else %}<div class="ai-placeholder absolute inset-0"></div>{% endif %}</div>
     <div class="flex min-w-0 flex-col p-4">
         <div class="flex flex-wrap items-center gap-2"><span class="ai-chip">{{ cat_label }}</span></div>
         <h3 class="ai-serif ai-h3 mt-2 ai-text ai-hover"><a href="{% pageurl post %}" class="ai-stretched">{{ post.title }}</a></h3>
@@ -34,7 +34,7 @@
 </article>
 {% else %}
 <article class="ai-card ai-lift group relative flex flex-col overflow-hidden">
-    <div class="aspect-video overflow-hidden">{% if post.feed_image %}{% image post.feed_image fill-800x450 format-webp loading="lazy" class="ai-img" alt="" %}{% else %}<div class="ai-placeholder"></div>{% endif %}</div>
+    <div class="aspect-video overflow-hidden">{% if post.feed_image %}{% picture post.feed_image fill-{400x225,800x450} format-{avif,webp} sizes="(min-width: 1280px) 300px, (min-width: 640px) 50vw, 100vw" loading="lazy" class="ai-img" alt="" %}{% else %}<div class="ai-placeholder"></div>{% endif %}</div>
     <div class="flex flex-1 flex-col p-5">
         <div class="flex flex-wrap items-center gap-2">{% if post.is_featured %}<span class="ai-chip ai-chip-mint">{% translate "Nổi bật" %}</span>{% endif %}<span class="ai-chip">{{ cat_label }}</span></div>
         <h3 class="ai-serif ai-h3 mt-3 ai-text ai-hover"><a href="{% pageurl post %}" class="ai-stretched">{{ post.title }}</a></h3>

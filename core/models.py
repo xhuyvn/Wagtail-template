@@ -4,10 +4,13 @@ from django.template.loader import select_template
 from django.utils.translation import gettext_lazy as _
 from wagtail.admin.panels import FieldPanel, MultiFieldPanel
 from wagtail.contrib.settings.models import BaseSiteSetting, register_setting
+from wagtail.fields import StreamField
 from wagtail.models import Site, TranslatableMixin
 from wagtail.search import index
 from wagtail.snippets.models import register_snippet
 from wagtail_localize.fields import SynchronizedField, TranslatableField
+
+from .blocks import ArticleStreamBlock
 
 hex_color_validator = RegexValidator(
     r"^#[0-9A-Fa-f]{6}$",
@@ -161,3 +164,45 @@ class Genre(TranslatableMixin, models.Model):
 
     def __str__(self):
         return self.name
+
+
+class WritingTemplate(models.Model):
+    """A starting structure for a new article (review episode or news post).
+
+    Chosen on the "add page" form (?mau=<id>); its body is copied into the new page, which the
+    editor then fills in. Admin-only, so not translatable. See core/writing_templates.py.
+    """
+
+    KIND_ALL = "all"
+    KIND_REVIEW = "review"
+    KIND_POST = "post"
+    KIND_CHOICES = [
+        (KIND_ALL, _("Mọi loại bài")),
+        (KIND_REVIEW, _("Kỳ review truyện")),
+        (KIND_POST, _("Bài viết tin tức")),
+    ]
+
+    name = models.CharField(max_length=100, unique=True, verbose_name=_("Tên mẫu"))
+    description = models.CharField(max_length=255, blank=True, verbose_name=_("Mô tả"))
+    kind = models.CharField(max_length=10, choices=KIND_CHOICES, default=KIND_ALL,
+                            verbose_name=_("Dùng cho"))
+    body = StreamField(ArticleStreamBlock(), blank=True, verbose_name=_("Nội dung mẫu"))
+
+    panels = [
+        FieldPanel("name"),
+        FieldPanel("description"),
+        FieldPanel("kind"),
+        FieldPanel("body"),
+    ]
+
+    class Meta:
+        verbose_name = _("Mẫu bài viết")
+        verbose_name_plural = _("Mẫu bài viết")
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
+
+    @classmethod
+    def for_kind(cls, kind):
+        return cls.objects.filter(kind__in=[cls.KIND_ALL, kind])

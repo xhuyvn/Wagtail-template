@@ -3,7 +3,7 @@
 {% with img=review.card_image %}{% firstof novel_title review.get_parent.title as novel_label %}
 {% if variant == "list" %}
 <article class="group relative flex items-center gap-4 border-b au-line py-3 last:border-0">
-    <div class="relative aspect-[16/10] w-24 shrink-0 overflow-hidden rounded-xl sm:w-28">{% if img %}{% image img fill-224x140 format-webp loading="lazy" class="au-img au-zoom" alt="" %}{% else %}<div class="au-placeholder"></div>{% endif %}</div>
+    <div class="relative aspect-[16/10] w-24 shrink-0 overflow-hidden rounded-xl sm:w-28">{% if img %}{% picture img fill-{112x70,224x140} format-{avif,webp} sizes="(min-width: 640px) 112px, 96px" loading="lazy" class="au-img au-zoom" alt="" %}{% else %}<div class="au-placeholder"></div>{% endif %}</div>
     <div class="min-w-0 flex-1">
         <span class="au-gold-strong text-[11px] font-semibold">{{ novel_label }} · {% translate "Kỳ" %} {{ review.episode_number }}</span>
         <h3 class="au-serif text-lg leading-snug au-ink"><a href="{% pageurl review %}" class="au-stretched">{{ review.title }}</a></h3>
@@ -14,7 +14,7 @@
 </article>
 {% else %}
 <article class="au-story group{% if corners %} au-corners{% endif %}">
-    <div aria-hidden="true" class="au-story__art">{% if img %}{% image img fill-640x800 format-webp loading="lazy" alt="" %}{% else %}<div class="au-placeholder"></div>{% endif %}</div>
+    <div aria-hidden="true" class="au-story__art">{% if img %}{% picture img fill-{320x400,640x800} format-{avif,webp} sizes="(min-width: 768px) 320px, 60vw" loading="lazy" alt="" %}{% else %}<div class="au-placeholder"></div>{% endif %}</div>
     <div class="relative z-[1] px-4 pt-6 pb-4 sm:px-5">
         <span class="au-tag">{{ novel_label }} · {% translate "Kỳ" %} {{ review.episode_number }}</span>
         <h3 class="au-serif mt-3 text-[1.65rem] leading-[1.05] au-ink"><a href="{% pageurl review %}" class="au-stretched">{{ review.title }}</a></h3>

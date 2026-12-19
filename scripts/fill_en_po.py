@@ -61,6 +61,11 @@ EN = {
     "Tô sáng": "Highlight", "Khung ghi chú": "Callout box",
     "Danh sách kiểm": "Checklist", "Đã xong": "Done", "Chưa xong": "Not done", "Mục": "Items", "Bảng": "Table",
     "Việc cần làm": "Task",
+    "Mẫu bài viết": "Writing templates", "Tên mẫu": "Template name", "Mô tả": "Description",
+    "Dùng cho": "Use for", "Nội dung mẫu": "Template body", "Mọi loại bài": "All article types",
+    "Kỳ review truyện": "Novel review episode", "Bài viết tin tức": "News post", "Bắt đầu trống": "Start blank",
+    "Chọn một mẫu để bắt đầu với bố cục có sẵn. Biểu mẫu sẽ tải lại, nên hãy chọn trước khi viết.":
+        "Pick a template to start from a ready-made layout. The form reloads, so choose before you write.",
 }
 PLURALS = {
     "%(n)s bài": ("%(n)s post", "%(n)s posts"),

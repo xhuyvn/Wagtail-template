@@ -8,9 +8,13 @@ from django.templatetags.static import static
 from django.urls import reverse
 from django.utils.html import format_html
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 from wagtail import hooks
 from wagtail.admin.ui.components import Component
 from wagtail.models import Locale
+from wagtail.signals import init_new_page
+from wagtail.snippets.models import register_snippet
+from wagtail.snippets.views.snippets import SnippetViewSet
 from wagtail_content_import.utils import (
     create_page_from_import,
     is_importing,
@@ -19,7 +23,9 @@ from wagtail_content_import.utils import (
 )
 
 from .content_import import UPLOAD_PICKERS
+from .models import WritingTemplate
 from .rich_text import register_features
+from .writing_templates import apply_template, remember
 
 logger = logging.getLogger(__name__)
 
@@ -149,3 +155,27 @@ def edit_page_from_upload(request, page):
 def register_custom_rich_text_features(features):
     """Highlight, callout box and word count for Draftail (core/rich_text.py)."""
     register_features(features)
+
+
+# --- writing templates (core/writing_templates.py) --------------------------------------------
+@hooks.register("before_create_page")
+def remember_writing_template(request, parent_page, page_class):
+    """Note the ?mau=<id> template; init_new_page then copies its body into the new page."""
+    remember(request, page_class)
+
+
+init_new_page.connect(apply_template, dispatch_uid="core.writing_templates.apply_template")
+
+
+class WritingTemplateViewSet(SnippetViewSet):
+    model = WritingTemplate
+
+    icon = "doc-full"
+    menu_label = gettext_lazy("Mẫu bài viết")
+    menu_order = 250
+    add_to_admin_menu = True
+    list_display = ["name", "kind", "description"]
+    list_filter = ["kind"]
+
+
+register_snippet(WritingTemplateViewSet)

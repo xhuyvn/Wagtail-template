@@ -20,6 +20,9 @@ body { background-image: var(--background-image); background-size: cover; backgr
 .rich-text sup, .rich-text sub { font-size: .75em; line-height: 0; }
 .article-quote { border-left: 4px solid var(--primary-color); padding: .5em 1em; font-style: italic; color: #374151; }
 .article-quote footer { font-style: normal; font-size: .9em; color: #6b7280; margin-top: .5em; }
+/* {% picture %} wraps <img> in <picture>; "contents" lays the img out as if it were the direct
+   child, so h-full, absolute inset-0 and object-fit rules still apply. */
+picture { display: contents; }
 .article-figure img { height: auto; max-width: 100%; }
 .article-figure--center { text-align: center; }
 .article-figure--center img { margin: 0 auto; }

@@ -15,6 +15,7 @@ from core.blocks import ArticleStreamBlock
 from core.models import SeoMixin, SiteTemplateMixin
 from core.content_import import ArticleImportMixin
 from core.slugs import AsciiSlugMixin
+from core.writing_templates import WritingTemplatePanel
 
 
 class NewsHomePage(AsciiSlugMixin, SiteTemplateMixin, SeoMixin, Page):
@@ -84,6 +85,7 @@ class PostPageTag(TaggedItemBase):
 
 class PostPage(ArticleImportMixin, AsciiSlugMixin, SiteTemplateMixin, SeoMixin, Page):
     og_type = "article"
+    writing_template_kind = "post"
     date = models.DateField(default=timezone.localdate, verbose_name=_("Ngày xuất bản"))
     author = models.ForeignKey("core.Author", null=True, blank=True, on_delete=models.SET_NULL,
                                related_name="+", verbose_name=_("Tác giả"))
@@ -94,6 +96,7 @@ class PostPage(ArticleImportMixin, AsciiSlugMixin, SiteTemplateMixin, SeoMixin, 
     body = StreamField(ArticleStreamBlock(), blank=True, verbose_name=_("Nội dung"))
 
     content_panels = Page.content_panels + [
+        WritingTemplatePanel(),
         FieldRowPanel([FieldPanel("date"), FieldPanel("author"), FieldPanel("is_featured")]),
         FieldPanel("feed_image"),
         FieldPanel("tags"),

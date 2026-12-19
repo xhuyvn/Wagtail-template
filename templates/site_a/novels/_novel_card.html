@@ -2,7 +2,7 @@
 {# Novel cover card (glass frame, 2:3 cover, status tag). Args: novel, heading ("h2" default). #}
 <article class="au-glass au-interactive group relative flex h-full flex-col p-2">
     <div class="relative aspect-[2/3] overflow-hidden rounded-[16px]">
-        {% if novel.cover %}{% image novel.cover fill-400x600 format-webp loading="lazy" class="au-img au-zoom" alt="" %}{% else %}<div class="au-placeholder"></div>{% endif %}
+        {% if novel.cover %}{% picture novel.cover fill-{200x300,400x600} format-{avif,webp} sizes="(min-width: 1024px) 220px, (min-width: 640px) 30vw, 45vw" loading="lazy" class="au-img au-zoom" alt="" %}{% else %}<div class="au-placeholder"></div>{% endif %}
         <span class="au-tag absolute start-3 top-3">{{ novel.get_status_display }}</span>
         {% if novel.overall_score %}<span class="au-tag absolute end-3 top-3">★ {{ novel.overall_score }}/10</span>{% endif %}
     </div>

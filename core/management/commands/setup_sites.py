@@ -12,6 +12,7 @@ from wagtail.models import Locale, Page, Site
 from wagtail_localize.operations import TranslationCreator
 
 from core.models import Genre, ThemeSettings
+from core.writing_templates import ensure_starter_templates
 from news.models import CategoryPage, NewsHomePage, PostPage
 from novels.models import BlogHomePage, NovelGenre, NovelIndexPage, NovelPage, ReviewPage
 
@@ -60,6 +61,8 @@ class Command(BaseCommand):
         genres = self.ensure_genres()
         home_a = self.ensure_site_a(root, genres)
         home_b = self.ensure_site_b(root)
+        if created := ensure_starter_templates():
+            self.stdout.write(f"setup_sites: {created} writing template(s) created")
 
         self.ensure_site(settings.SITE_A_HOSTNAME, home_a, "Novel Reviews", "site_a", default=True)
         self.ensure_site(settings.SITE_B_HOSTNAME, home_b, "Daily News", "site_b", default=False)
