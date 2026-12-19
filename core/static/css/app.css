@@ -11,6 +11,13 @@ body { background-image: var(--background-image); background-size: cover; backgr
 .rich-text ol { list-style: decimal; padding-left: 1.5em; }
 .rich-text h2, .article-body h2 { font-size: 1.5rem; font-weight: 700; margin-top: 1.5em; }
 .rich-text h3, .article-body h3 { font-size: 1.25rem; font-weight: 700; margin-top: 1.25em; }
+.rich-text h4, .article-body h4 { font-size: 1.1rem; font-weight: 700; margin-top: 1.1em; }
+/* Draftail extras (core/rich_text.py) */
+.rich-text mark { background: color-mix(in srgb, var(--primary-color) 25%, transparent); color: inherit; padding: 0 .15em; border-radius: .2em; }
+.rich-text code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: rgba(127,127,127,.15); padding: .1em .35em; border-radius: .25em; }
+.rich-text blockquote { border-left: 3px solid var(--primary-color); padding-left: 1em; margin: 1.25em 0; font-style: italic; }
+.rich-text .callout { border: 1px solid color-mix(in srgb, var(--primary-color) 35%, transparent); border-left-width: 4px; background: color-mix(in srgb, var(--primary-color) 8%, transparent); border-radius: .5rem; padding: .9em 1.1em; margin: 1.25em 0; }
+.rich-text sup, .rich-text sub { font-size: .75em; line-height: 0; }
 .article-quote { border-left: 4px solid var(--primary-color); padding: .5em 1em; font-style: italic; color: #374151; }
 .article-quote footer { font-style: normal; font-size: .9em; color: #6b7280; margin-top: .5em; }
 .article-figure img { height: auto; max-width: 100%; }

@@ -7,6 +7,8 @@ from wagtail import blocks
 from wagtail.embeds.blocks import EmbedBlock
 from wagtail.images.blocks import ImageChooserBlock
 
+from .rich_text import ARTICLE_FEATURES, SPOILER_FEATURES
+
 YOUTUBE_HOSTS = {
     "youtube.com",
     "www.youtube.com",
@@ -109,7 +111,7 @@ class GalleryBlock(blocks.StructBlock):
 
 class SpoilerBlock(blocks.StructBlock):
     summary = blocks.CharBlock(default="Spoiler", label=_("Nhãn"))
-    content = blocks.RichTextBlock(features=["bold", "italic", "link", "ol", "ul"])
+    content = blocks.RichTextBlock(features=SPOILER_FEATURES)
 
     class Meta:
         icon = "warning"
@@ -118,7 +120,7 @@ class SpoilerBlock(blocks.StructBlock):
 
 class ArticleStreamBlock(blocks.StreamBlock):
     paragraph = blocks.RichTextBlock(
-        features=["h2", "h3", "bold", "italic", "link", "ol", "ul", "hr"],
+        features=ARTICLE_FEATURES,
         template="partials/blocks/paragraph.html",
     )
     heading = HeadingBlock()

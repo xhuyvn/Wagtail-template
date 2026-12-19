@@ -28,13 +28,13 @@ from wagtail_content_import.parsers import get_docx_parser
 from wagtail_content_import.pickers import Picker
 
 from .blocks import youtube_video_id
+from .rich_text import ARTICLE_FEATURES, SPOILER_FEATURES
 from .slugs import vi_slugify
 
 logger = logging.getLogger(__name__)
 
-# Keep in step with ArticleStreamBlock in core/blocks.py.
-PARAGRAPH_FEATURES = ["h2", "h3", "bold", "italic", "link", "ol", "ul", "hr"]
-SPOILER_FEATURES = ["bold", "italic", "link", "ol", "ul"]
+# Same lists as ArticleStreamBlock in core/blocks.py.
+PARAGRAPH_FEATURES = ARTICLE_FEATURES
 HEADING_LEVELS = {"h1": "h2", "h2": "h2", "h3": "h3", "h4": "h4", "h5": "h4", "h6": "h4"}
 SPOILER_OPEN = re.compile(r"^\[spoiler(?:\s*:\s*(?P<label>[^\]]*))?\]$", re.IGNORECASE)
 SPOILER_CLOSE = re.compile(r"^\[/spoiler\]$", re.IGNORECASE)
