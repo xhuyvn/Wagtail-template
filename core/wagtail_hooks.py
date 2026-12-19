@@ -19,6 +19,7 @@ from wagtail_content_import.utils import (
 )
 
 from .content_import import UPLOAD_PICKERS
+from .rich_text import register_features
 
 logger = logging.getLogger(__name__)
 
@@ -142,3 +143,9 @@ def edit_page_from_upload(request, page):
         return redirect(request.get_full_path())
     set_importing(request)
     return update_page_from_import(request, page.specific, parsed)
+
+
+@hooks.register("register_rich_text_features")
+def register_custom_rich_text_features(features):
+    """Highlight, callout box and word count for Draftail (core/rich_text.py)."""
+    register_features(features)

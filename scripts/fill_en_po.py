@@ -58,6 +58,7 @@ EN = {
     "Không đọc được tệp “%(name)s”. Hãy kiểm tra định dạng tệp.": "Could not read “%(name)s”. Check the file format.",
     "Tin tức": "News", "Viết bài vào chuyên mục": "Write in a section", "+ Bài mới": "+ New post",
     "Viết bài mới trong %(title)s": "Write a new post in %(title)s",
+    "Tô sáng": "Highlight", "Khung ghi chú": "Callout box",
 }
 PLURALS = {
     "%(n)s bài": ("%(n)s post", "%(n)s posts"),

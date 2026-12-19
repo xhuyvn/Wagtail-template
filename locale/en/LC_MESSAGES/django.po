@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 22:49+0700\n"
+"POT-Creation-Date: 2026-12-19 16:26+0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -26,35 +26,35 @@ msgstr "Tiếng Việt"
 msgid "English"
 msgstr "English"
 
-#: core/blocks.py:51
+#: core/blocks.py:53
 msgid "Chỉ chấp nhận URL video YouTube."
 msgstr "Only YouTube video URLs are allowed."
 
-#: core/blocks.py:66 core/blocks.py:102
+#: core/blocks.py:68 core/blocks.py:104
 msgid "Tiêu đề"
 msgstr "Heading"
 
-#: core/blocks.py:75
+#: core/blocks.py:77
 msgid "Trích dẫn"
 msgstr "Quote"
 
-#: core/blocks.py:76 templates/site_a/novels/novel_page.html:24
+#: core/blocks.py:78 templates/site_a/novels/novel_page.html:24
 msgid "Nguồn"
 msgstr "Source"
 
-#: core/blocks.py:85 core/blocks.py:98
+#: core/blocks.py:87 core/blocks.py:100
 msgid "Chú thích"
 msgstr "Caption"
 
-#: core/blocks.py:87
+#: core/blocks.py:89
 msgid "Toàn chiều rộng"
 msgstr "Full width"
 
-#: core/blocks.py:87
+#: core/blocks.py:89
 msgid "Căn giữa"
 msgstr "Centered"
 
-#: core/blocks.py:111
+#: core/blocks.py:113
 msgid "Nhãn"
 msgstr "Label"
 
@@ -107,7 +107,15 @@ msgstr "Genre name"
 msgid "Thể loại"
 msgstr "Genre"
 
-#: core/wagtail_hooks.py:116
+#: core/rich_text.py:36
+msgid "Tô sáng"
+msgstr "Highlight"
+
+#: core/rich_text.py:56
+msgid "Khung ghi chú"
+msgstr "Callout box"
+
+#: core/wagtail_hooks.py:117
 #, python-format
 msgid "Không đọc được tệp “%(name)s”. Hãy kiểm tra định dạng tệp."
 msgstr "Could not read “%(name)s”. Check the file format."
