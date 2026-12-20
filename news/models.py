@@ -36,6 +36,10 @@ class NewsHomePage(AsciiSlugMixin, SiteTemplateMixin, SeoMixin, Page):
         posts = PostPage.objects.live().public().descendant_of(self).select_related("feed_image")
         context["featured_posts"] = posts.filter(is_featured=True).order_by("-date", "-first_published_at")[:5]
         context["latest_posts"] = posts.order_by("-date", "-first_published_at")[:10]
+        # Cover story: the newest featured post, else the newest post; the latest grid leaves it out.
+        lead = next(iter(context["featured_posts"]), None) or next(iter(context["latest_posts"]), None)
+        context["lead_post"] = lead
+        context["latest_grid"] = [p for p in context["latest_posts"] if lead is None or p.pk != lead.pk][:8]
         categories = CategoryPage.objects.live().public().child_of(self)
         context["category_blocks"] = [
             {"category": cat, "posts": posts.child_of(cat).order_by("-date", "-first_published_at")[:4]}

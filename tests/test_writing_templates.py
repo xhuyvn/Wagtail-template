@@ -146,7 +146,7 @@ def test_post_page_hero_is_responsive(client_b, category, photo):
     post.save_revision().publish()
     html = client_b.get(post.url).content.decode()
     assert 'type="image/avif"' in html
-    assert "fill-640x360" in html and "fill-1280x720" in html
+    assert "fill-800x400" in html and "fill-1920x960" in html
 
 
 def test_review_page_hero_keeps_focal_crop(client_a, novel, photo):
