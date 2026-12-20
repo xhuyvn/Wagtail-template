@@ -2,6 +2,7 @@
 import re
 
 import pytest
+from django.conf import settings
 from wagtail.images.models import Image
 from wagtail.images.tests.utils import get_test_image_file
 from wagtail.models import Site
@@ -78,9 +79,33 @@ def test_reading_time_is_shown_and_translated(client_b):
 # --- Site B (news) ------------------------------------------------------------------------
 def test_news_home_sections(client_b):
     html = client_b.get("/").content.decode()
-    assert 'class="ai-hero"' in html
-    assert 'id="latest"' in html and 'class="ai-band' in html
+    assert 'class="ai-cover group"' in html and 'id="feature-h"' in html
+    assert 'id="sections"' in html
     assert "/thoi-su/thoi-su-bai-mau/" in html
+
+
+def test_news_home_cover_story_is_not_repeated_in_latest(client_b, vi):
+    category = CategoryPage.objects.get(slug="thoi-su", locale=vi)
+    for i in range(3):
+        category.add_child(instance=PostPage(title=f"Bài phụ {i}", slug=f"bai-phu-{i}", locale=vi))
+    lead = PostPage.objects.get(slug="bai-phu-1", locale=vi)
+    lead.is_featured = True
+    lead.save_revision().publish()
+
+    response = client_b.get("/")
+    assert response.context["lead_post"].pk == lead.pk
+    grid = response.context["latest_grid"]
+    assert grid and lead.pk not in [p.pk for p in grid]
+    assert len(grid) <= 8
+
+
+def test_news_home_header_is_sticky_and_uses_amber_palette(client_b):
+    html = client_b.get("/").content.decode()
+    assert 'class="ai-header"' in html
+    css = (settings.BASE_DIR / "core/static/css/theme-aitech.css").read_text(encoding="utf-8")
+    header_rule = re.search(r"\.ai-header \{([^}]*)\}", css).group(1)
+    assert "position: sticky" in header_rule and "top: 0" in header_rule
+    assert "--ai-bg: #0d1117" in css and "--ai-accent: #f5b53d" in css
 
 
 def test_category_page_tabs_and_trending(client_b, vi):

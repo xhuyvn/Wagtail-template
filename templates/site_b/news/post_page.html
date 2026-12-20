@@ -1,20 +1,20 @@
 {% extends "site_b/base.html" %}{% load i18n wagtailcore_tags wagtailimages_tags wagtail_cache core_tags %}{% get_current_language as LANGUAGE_CODE %}
 {% block content %}
 <article>
-    <header class="ai-container grid items-center gap-8 pt-6 lg:grid-cols-[1fr_1.1fr]">
-        <div>
-            {% include "site_b/news/_breadcrumb.html" %}
-            <div class="mt-5 flex flex-wrap items-center gap-2">
-                <a href="{% pageurl category %}" class="ai-chip">{{ category.title }}</a>
-                {% if page.is_featured %}<span class="ai-chip ai-chip-mint">{% translate "Nổi bật" %}</span>{% endif %}
+    <header class="ai-container pt-6">
+        {% include "site_b/news/_breadcrumb.html" %}
+        <div class="mt-8 max-w-5xl">
+            <div class="flex flex-wrap items-center gap-3">
+                <a href="{% pageurl category %}" class="ai-chip hover:underline">{{ category.title }}</a>
+                {% if page.is_featured %}<span class="ai-chip ai-chip-accent">{% translate "Nổi bật" %}</span>{% endif %}
             </div>
-            <h1 class="ai-serif ai-h1 mt-4 ai-text">{{ page.title }}</h1>
-            {% if page.search_description %}<p class="mt-4 text-lg ai-muted">{{ page.search_description }}</p>{% endif %}
+            <h1 class="ai-serif ai-display mt-4 ai-text">{{ page.title }}</h1>
+            {% if page.search_description %}<p class="mt-5 max-w-[60ch] text-xl ai-muted">{{ page.search_description }}</p>{% endif %}
             {% include "site_b/news/_byline.html" with post=page cls="mt-6" %}
         </div>
         {% if page.feed_image %}
-        <figure>
-            <div class="aspect-video overflow-hidden rounded-[14px] border ai-border">{% picture page.feed_image fill-{640x360,960x540,1280x720} format-{avif,webp} sizes="(min-width: 1024px) 620px, 100vw" class="ai-img" fetchpriority="high" %}</div>
+        <figure class="mt-10">
+            <div class="aspect-[2/1] overflow-hidden">{% picture page.feed_image fill-{800x400,1280x640,1920x960,2560x1280} format-{avif,webp} sizes="100vw" class="ai-img" fetchpriority="high" %}</div>
         </figure>
         {% endif %}
     </header>

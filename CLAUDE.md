@@ -21,7 +21,7 @@ minor or major upgrade.
 | `news/` | Site B `domainb.com`: NewsHomePage → CategoryPage → PostPage |
 | `templates/partials/` | `skeleton.html` (HTML shell), head meta, hreflang, theme vars, switcher, `blocks/` |
 | `templates/{site_a,site_b,default}/` | per-site template sets, `default/` is the fallback |
-| `core/static/css/theme-{aurora,aitech}.css` | site A "Aurora" and site B "AITECH24H" designs (ported from cms_local `web-template/`): plain CSS in `@layer components`, so they work with the dev Tailwind CDN too; theme art in `core/static/site_{a,b}/` |
+| `core/static/css/theme-{aurora,aitech}.css` | site A "Aurora" (ported from cms_local `web-template/`) and site B "AITECH24H Cover" (full-width, Midnight / Amber, one accent, sticky header) designs: plain CSS in `@layer components`, so they work with the dev Tailwind CDN too; theme art in `core/static/site_{a,b}/` |
 | `tailwind/input.css` | Tailwind v4, built by the standalone CLI in the Dockerfile, scans `templates/` only |
 | `locale/{vi,en}/` | `.po` files; msgids are Vietnamese |
 | `docs/content-import.md` | importing from Google Docs, Word, Markdown: writing rules and Google Picker setup |

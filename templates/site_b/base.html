@@ -1,24 +1,24 @@
 {% extends "partials/skeleton.html" %}{% load static i18n wagtailcore_tags wagtailimages_tags core_tags %}
-{# Site B — AITECH24H "Open Lab" design (core/static/css/theme-aitech.css). #}
+{# Site B — AITECH24H "Cover" design, Midnight / Amber (core/static/css/theme-aitech.css). The header is sticky. #}
 {% block theme_head %}
     <link rel="icon" type="image/svg+xml" href="{% static 'site_b/favicon.svg' %}">
     <meta name="theme-color" content="#f9f9f9" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#1f2b37" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Noto+Serif+Display:wght@500;600&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap">
     <link rel="stylesheet" href="{% static 'css/theme-aitech.css' %}">
     {% include "partials/theme_init.html" %}
 {% endblock %}
 {% block body_class %}site-b min-h-screen{% endblock %}
 {% block navbar %}{% with home=current_site.root_page.localized parent_pk=page.get_parent.pk %}
 <header class="ai-header">
-    <div class="ai-container flex h-16 items-center gap-3 sm:h-[4.5rem] sm:gap-6">
+    <div class="ai-container flex h-16 items-center gap-3 sm:h-[4.25rem] sm:gap-8">
         <a href="{% pageurl home %}" class="inline-flex shrink-0 items-center gap-2.5" aria-label="{{ current_site.site_name }}">
             {% with logo=settings.core.ThemeSettings.logo %}{% if logo %}{% image logo height-40 format-webp class="h-8 w-auto sm:h-9" alt="" %}{% else %}
             <img src="{% static 'site_b/signal-mark-light.svg' %}" alt="" width="43" height="32" class="ai-logo-light h-7 w-auto sm:h-8">
             <img src="{% static 'site_b/signal-mark-dark.svg' %}" alt="" width="43" height="32" class="ai-logo-dark h-7 w-auto sm:h-8">{% endif %}{% endwith %}
-            <span class="text-lg font-bold tracking-tight ai-text sm:text-xl">{{ current_site.site_name|default:"News" }}</span>
+            <span class="ai-wordmark">{{ current_site.site_name|default:"News" }}</span>
         </a>
         <nav aria-label="{% translate 'Chuyên mục' %}" class="hidden items-center gap-5 whitespace-nowrap md:flex lg:ms-6 lg:gap-7">
             {% for cat in home.get_children.live.in_menu %}
@@ -60,7 +60,7 @@
             <a href="{% pageurl home %}" class="inline-flex items-center gap-2">
                 <img src="{% static 'site_b/signal-mark-light.svg' %}" alt="" width="32" height="24" class="ai-logo-light h-6 w-auto">
                 <img src="{% static 'site_b/signal-mark-dark.svg' %}" alt="" width="32" height="24" class="ai-logo-dark h-6 w-auto">
-                <span class="font-bold ai-text">{{ current_site.site_name }}</span>
+                <span class="ai-wordmark text-base">{{ current_site.site_name }}</span>
             </a>
             {% if home.search_description %}<p class="mt-3 max-w-xs text-sm ai-muted">{{ home.search_description }}</p>{% endif %}
         </div>
