@@ -20,6 +20,7 @@ into ArticleStreamBlock blocks, so all three formats follow the same writing rul
 import logging
 import re
 from pathlib import Path
+from urllib.parse import urlparse
 
 from bs4 import BeautifulSoup, NavigableString
 from django.template.loader import render_to_string
@@ -43,6 +44,10 @@ SPOILER_CLOSE = re.compile(r"^\[/spoiler\]$", re.IGNORECASE)
 TASK_ITEM = re.compile(r"^\[(?P<mark>[ xX])\]\s+(?P<text>.+)$")
 ATTRIBUTION = re.compile(r"^(?:—|–|--?)\s*")
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
+# The Google Docs JSON is posted by the editor's browser, so its image URLs can be anything.
+# The server only fetches images from Google's own image host (no server-side request to
+# internal addresses or cloud metadata endpoints).
+IMAGE_HOST_SUFFIX = ".googleusercontent.com"
 # Never imported, not even as text.
 DROPPED_TAGS = {"script", "style", "iframe", "object", "embed", "noscript", "template"}
 
@@ -177,6 +182,9 @@ class ArticleMapper:
         self.blocks.append(("table", table_value(rows, header=header)))
 
     def _image(self, element, user):
+        if not is_allowed_image_url(element.get("value")):
+            logger.warning("Content import: image URL not from Google, skipped: %.200s", element.get("value"))
+            return
         try:
             _name, image = self.image(element, user=user)
         except Exception:  # unreachable or non-image URL: skip it, keep importing
@@ -185,6 +193,15 @@ class ArticleMapper:
         if image is not None:
             self._flush()
             self.blocks.append(("image", {"image": image, "caption": "", "display": "center"}))
+
+
+def is_allowed_image_url(url):
+    try:
+        parsed = urlparse(str(url or ""))
+    except ValueError:
+        return False
+    host = (parsed.hostname or "").lower()
+    return parsed.scheme == "https" and host.endswith(IMAGE_HOST_SUFFIX) and parsed.port in (None, 443)
 
 
 def _task_items(ul):

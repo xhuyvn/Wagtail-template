@@ -112,7 +112,7 @@ def test_google_image_is_imported(db, superuser, monkeypatch):
     buffer = io.BytesIO()
     PILImage.new("RGB", (4, 4), "red").save(buffer, "PNG")
     monkeypatch.setattr(ImageConverter, "fetch_image", staticmethod(lambda url: ("anh.png", buffer.getvalue())))
-    blocks = ArticleMapper().map([{"type": "image", "value": "https://lh3.example/anh", "title": ""}], user=superuser)
+    blocks = ArticleMapper().map([{"type": "image", "value": "https://lh3.googleusercontent.com/anh", "title": ""}], user=superuser)
     assert types(blocks) == ["image"]
     assert blocks[0][1]["image"].pk
 
@@ -121,7 +121,7 @@ def test_unreachable_image_is_skipped(db, superuser, monkeypatch):
     from wagtail_content_import.mappers.converters import ImageConverter
 
     monkeypatch.setattr(ImageConverter, "fetch_image", staticmethod(lambda url: None))
-    blocks = ArticleMapper().map([{"type": "image", "value": "https://x"}, {"type": "html", "value": "<p>Chữ</p>"}],
+    blocks = ArticleMapper().map([{"type": "image", "value": "https://lh3.googleusercontent.com/x"}, {"type": "html", "value": "<p>Chữ</p>"}],
                                  user=superuser)
     assert types(blocks) == ["paragraph"]
 

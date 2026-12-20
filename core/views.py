@@ -7,6 +7,7 @@ from django.views.decorators.http import require_GET
 from wagtail.contrib.sitemaps.views import sitemap as wagtail_sitemap
 from wagtail.models import Locale, Page, Site
 
+MAX_QUERY_LENGTH = 200  # longer queries are cut: bounds database search work
 
 
 @require_GET
@@ -26,9 +27,10 @@ def sitemap(request):
 def robots_txt(request):
     site = Site.find_for_request(request)
     host = site.hostname if site else request.get_host()
+    # The admin path is left out on purpose: listing it would publish the hidden URL, and
+    # Wagtail's admin pages already send <meta name="robots" content="noindex">.
     lines = [
         "User-agent: *",
-        f"Disallow: /{settings.ADMIN_URL}",
         "Disallow: /search/",
         "Disallow: /en/search/",
         "",
@@ -41,7 +43,7 @@ def search(request):
     """Database-backed search, limited to the current site and the active language."""
     from core.models import get_template_set
 
-    query = (request.GET.get("q") or "").strip()
+    query = (request.GET.get("q") or "").strip()[:MAX_QUERY_LENGTH]
     site = Site.find_for_request(request)
     results = Page.objects.none()
     if query and site is not None:
