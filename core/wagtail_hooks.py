@@ -94,6 +94,14 @@ def _can_add(model, user, locale):
     return any(p.permissions_for_user(user).can_add_subpage() for p in parents)
 
 
+@hooks.register("before_serve_page", order=-100)
+def mark_restricted_page_private(page, request, serve_args, serve_kwargs):
+    """Runs before Wagtail's own privacy check, so both the password form and the page
+    behind it are sent with Cache-Control: private (see CacheControlMiddleware)."""
+    if page.get_view_restrictions().exists():
+        request.is_restricted_page = True
+
+
 @hooks.register("construct_homepage_panels")
 def add_quick_actions(request, panels):
     panels.append(QuickActionsPanel(request))

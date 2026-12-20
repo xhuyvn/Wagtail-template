@@ -2,7 +2,7 @@
 
 Wagtail CMS multi-site, bilingual (vi default, en), deployed with Docker behind an existing
 Traefik and Cloudflare Free (CDN + R2). Original spec: `prompt-wagtail-multisite-traefik.md`.
-Full docs: `README.md` (phases 1–5, run guide) and `docs/cloudflare.md`.
+Full docs: `README.md` (phases 1–5, run guide) and `docs/cloudflare.md`. Security review, release checklist and MVP2 backlog: `docs/security-review.md`.
 
 ## Stack (pinned in requirements.txt)
 
@@ -53,7 +53,7 @@ Migrations are never run automatically on container start.
 - **Page tree:** set `parent_page_types` / `subpage_types` on every new page type.
 - **Slugs:** ASCII only (`gia-vang`, not `giá-vàng`). Every page model starts with `AsciiSlugMixin` (`core/slugs.py`); `core/static/js/admin-slug.js` fixes Wagtail's preview, which turns "đ" into "dj". Old Vietnamese slugs: `python manage.py fix_slugs --apply` (creates redirects).
 - **Admin shortcuts (both sites):** "Truyện" / "Bài viết" listings are `PageListingViewSet`s in `novels/` and `news/wagtail_hooks.py` (posts filter by category); "+ Kỳ mới" on novels and "+ Bài mới" on categories in the page explorer, default locale only; the dashboard "Viết nhanh" panel (`core/wagtail_hooks.py`) has one section per site. A new episode is prefilled by `ReviewPage.next_episode_defaults`.
-- **Content import:** Google Docs / Word / Markdown fill `ReviewPage` and `PostPage` via `ArticleImportMixin` (`core/content_import.py`); writing rules and Google setup in `docs/content-import.md`. Keep `ArticleMapper` in step with `ArticleStreamBlock`. Never fetch image URLs from Markdown or Word (server-side request risk).
+- **Content import:** Google Docs / Word / Markdown fill `ReviewPage` and `PostPage` via `ArticleImportMixin` (`core/content_import.py`); writing rules and Google setup in `docs/content-import.md`. Keep `ArticleMapper` in step with `ArticleStreamBlock`. Never fetch image URLs from Markdown or Word (server-side request risk); Google Docs images are fetched only from `https://*.googleusercontent.com` (`is_allowed_image_url`).
 - **Rich text editor (Draftail):** `ArticleStreamBlock.paragraph` and the spoiler text use `ARTICLE_FEATURES` / `SPOILER_FEATURES` from `core/rich_text.py`; never hard-code a feature list there. Custom features (`mark` highlight, `callout` box, `wordcount` toolbar counter) follow the Wagtail "Extending the Draftail editor" docs; their converters are imported lazily (blocks load while models are loading). Changing a feature list alters StreamField migrations, so run makemigrations. Style new markup in `.rich-text` (`core/static/css/app.css`) and editor-side in `core/static/css/admin-draftail.css`.
 - **Translatable blocks:** wagtail-localize only knows core block types and raises "Unrecognised StreamField block type" for others. A new block that is not built from Char/Text/RichText/Struct/List/Stream/Chooser blocks must implement `get_translatable_segments` and `restore_translated_segments`, as `ArticleTableBlock` does (`wagtail.contrib.table_block`, plain-text cells).
 - **Writing templates:** `WritingTemplate` snippets ("Mẫu bài viết" menu) hold a starting `ArticleStreamBlock` body. The add form for `ReviewPage` / `PostPage` shows `WritingTemplatePanel`; `?mau=<id>` is read by a `before_create_page` hook and copied into the new page by the `init_new_page` signal (nothing is saved). A page type opts in with `writing_template_kind` and the panel. A template's `image` fills the page's featured-image field (named by `writing_template_image_field`) and its `page_description` fills `search_description`. `setup_sites` creates the starter templates (`STARTER_TEMPLATES`) if missing. "Lưu làm mẫu" (page header "…" menu and explorer "More" menu, `core/admin_views.py`) copies a page's latest revision body, featured image and search description into a new template; it needs `core.add_writingtemplate` and edit permission on the page.
@@ -65,7 +65,7 @@ Migrations are never run automatically on container start.
   - Set them only in Django (`production.py`), never in Traefik or Cloudflare.
   - Keep `X_FRAME_OPTIONS = "DENY"`; Wagtail's preview views override it themselves.
 - **Caching:**
-  - `CacheControlMiddleware` decides public (`s-maxage=300`) versus `private, no-store`. Logged-in users, previews, admin and search must stay private.
+  - `CacheControlMiddleware` decides public (`s-maxage=300`) versus `private, no-store`. Logged-in users, previews, admin, search and pages with a privacy setting (`is_restricted_page`, set by a `before_serve_page` hook) must stay private.
   - For fragment caching use `{% wagtailpagecache %}` / `{% wagtailcache %}`, never plain `{% cache %}`.
 - **New listing pages:** if one must be purged when a child page is published, add its model to `LISTING_MODELS` in `core/signals.py`.
 - **Admin:** it is served only on `ADMIN_HOST` at `ADMIN_URL`, and `/admin/` returns 404. Don't mount `django.contrib.admin`.

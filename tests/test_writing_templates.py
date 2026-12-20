@@ -169,7 +169,7 @@ def test_imported_images_use_a_valid_display_choice(db, superuser, monkeypatch):
     buffer = io.BytesIO()
     PILImage.new("RGB", (4, 4), "red").save(buffer, "PNG")
     monkeypatch.setattr(ImageConverter, "fetch_image", staticmethod(lambda url: ("anh.png", buffer.getvalue())))
-    blocks = ArticleMapper().map([{"type": "image", "value": "https://lh3.example/anh", "title": ""}], user=superuser)
+    blocks = ArticleMapper().map([{"type": "image", "value": "https://lh3.googleusercontent.com/anh", "title": ""}], user=superuser)
     image_block = ArticleStreamBlock().child_blocks["image"]
     image_block.clean(image_block.to_python({**blocks[0][1], "image": blocks[0][1]["image"].pk}))
 

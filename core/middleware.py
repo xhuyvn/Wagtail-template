@@ -85,6 +85,8 @@ class CacheControlMiddleware:
             return True
         if getattr(request, "is_preview", False):
             return True
+        if getattr(request, "is_restricted_page", False):  # password / login / group-only page
+            return True
         if request.path.startswith(self.admin_prefix):
             return True
         if request.path.startswith(self.PRIVATE_PREFIXES):
