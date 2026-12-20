@@ -691,3 +691,16 @@ msgstr "In focus"
 #: templates/site_b/news/news_home_page.html:74
 msgid "Xem chuyên mục"
 msgstr "Open section"
+
+#: templates/site_a/novels/blog_home_page.html
+msgid "Kệ truyện"
+msgstr "Bookshelf"
+
+#: templates/site_a/novels/blog_home_page.html
+msgid "Đọc kỳ này"
+msgstr "Read this episode"
+
+#: templates/site_a/novels/_review_card.html
+#, python-format
+msgid "Điểm %(score)s trên 10"
+msgstr "Score %(score)s out of 10"

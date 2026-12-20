@@ -5,7 +5,7 @@
 <article>
     <header class="au-container mt-2">
         {% include "site_a/novels/_breadcrumb.html" %}
-        <div class="au-glass au-corners relative mt-5 overflow-hidden rounded-[30px]">
+        <div class="au-glass relative mt-5 overflow-hidden rounded-[var(--au-radius)]">
             <div class="relative min-h-[360px] sm:min-h-[440px]">
                 {% with img=page.card_image %}{% if img %}{% picture img fill-{800x350,1200x525,1600x700}-c50 format-{avif,webp} sizes="(min-width: 1024px) 1000px, 100vw" class="au-img absolute inset-0" alt="" fetchpriority="high" %}{% else %}<div aria-hidden="true" class="au-hero-art"></div>{% endif %}{% endwith %}
                 <div aria-hidden="true" class="au-hero-fade"></div>
@@ -14,13 +14,13 @@
                 <canvas class="au-particles" data-particles="18" aria-hidden="true"></canvas>
                 <div class="au-rise relative flex min-h-[360px] max-w-3xl flex-col justify-end p-6 sm:min-h-[440px] sm:p-10">
                     <a class="au-tag hover:border-[var(--au-gold)]" href="{% pageurl novel %}">{{ novel.title }} · {% translate "Kỳ" %} {{ page.episode_number }}</a>
-                    <h1 class="au-serif au-h1 mt-3 au-ink">{{ page.display_title }}</h1>
+                    <h1 class="au-serif au-h1 au-glow-text mt-3 au-ink">{{ page.display_title }}</h1>
                     <p class="au-serif mt-3 text-xl italic au-ink-soft sm:text-2xl">{{ page.title }}</p>
                     <div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm au-muted">
                         {% if page.author %}<span class="inline-flex items-center gap-2">{% if page.author.photo %}{% image page.author.photo fill-56x56 format-webp class="size-7 rounded-full border border-[var(--au-line)] object-cover" alt="" %}{% endif %}{{ page.author.name }}</span>{% endif %}
                         <span class="inline-flex items-center gap-1.5"><span class="au-gold">{% include "partials/icon.html" with name="calendar" cls="size-4" stroke="1.5" %}</span><time datetime="{{ page.date|date:'Y-m-d' }}">{{ page.date|date:"DATE_FORMAT" }}</time></span>
                         <span class="inline-flex items-center gap-1.5"><span class="au-gold">{% include "partials/icon.html" with name="clock" cls="size-4" stroke="1.5" %}</span>{% blocktranslate count n=page|reading_time %}{{ n }} phút đọc{% plural %}{{ n }} phút đọc{% endblocktranslate %}</span>
-                        {% if page.score %}<span class="inline-flex items-center gap-1.5"><span class="au-gold">★</span>{% translate "Điểm kỳ này" %}: {{ page.score }}/10</span>{% endif %}
+                        {% if page.score %}<span class="inline-flex items-center gap-2">{% translate "Điểm kỳ này" %} <span class="au-seal au-seal--sm" aria-label="{% blocktranslate with score=page.score %}Điểm {{ score }} trên 10{% endblocktranslate %}">{{ page.score }}</span></span>{% endif %}
                     </div>
                 </div>
             </div>
@@ -37,7 +37,7 @@
 
         <div class="au-reading min-w-0" data-reading-target>
             {% if page.has_spoiler %}
-            <div class="au-prose mb-8 rounded-2xl border border-[var(--au-gold)] p-4 text-sm" role="note">
+            <div class="au-prose mb-8 rounded-[var(--au-radius)] border border-[var(--au-gold)] p-4 text-sm" role="note">
                 <strong class="au-ink">{% translate "Cảnh báo spoiler" %}:</strong> {% translate "Bài viết có tiết lộ nội dung truyện." %}
             </div>
             {% endif %}
