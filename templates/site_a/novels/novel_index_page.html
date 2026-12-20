@@ -1,14 +1,14 @@
 {% extends "site_a/base.html" %}{% load i18n wagtailcore_tags %}
 {% block content %}
 <section class="au-container mt-2">
-    <div class="au-glass au-corners relative min-h-[300px] overflow-hidden rounded-[30px] sm:min-h-[340px]">
+    <div class="au-glass relative min-h-[300px] overflow-hidden rounded-[var(--au-radius)] sm:min-h-[340px]">
         <div aria-hidden="true" class="au-hero-art"></div>
         <div aria-hidden="true" class="au-hero-fade"></div>
         <div aria-hidden="true" class="au-hero-veil"></div>
         <canvas class="au-particles" data-particles="18" aria-hidden="true"></canvas>
         <div class="au-rise relative flex min-h-[300px] max-w-xl flex-col justify-center p-6 sm:min-h-[340px] sm:p-10">
             {% include "site_a/novels/_breadcrumb.html" %}
-            <h1 class="au-serif au-display mt-3 au-ink">{{ page.title }}</h1>
+            <h1 class="au-serif au-display au-glow-text mt-3 au-ink">{{ page.title }}</h1>
             {% if page.intro %}<div class="rich-text mt-3 max-w-md text-base au-ink-soft sm:text-lg">{{ page.intro|richtext }}</div>{% endif %}
         </div>
     </div>

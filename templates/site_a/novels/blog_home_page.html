@@ -1,68 +1,74 @@
 {% extends "site_a/base.html" %}{% load i18n wagtailcore_tags wagtailimages_tags core_tags %}
 {% block extra_head %}<link rel="alternate" type="application/rss+xml" title="RSS" href="{% pageurl page %}feed/">{% endblock %}
 {% block content %}
-{# Cinematic banner: theme hero artwork, copy on the clear left side. #}
-<section class="au-container mt-2">
-    <div class="au-glass au-corners relative min-h-[420px] overflow-hidden rounded-[30px] sm:min-h-[520px]">
-        <div aria-hidden="true" class="au-hero-art"></div>
-        <div aria-hidden="true" class="au-hero-fade"></div>
-        <div aria-hidden="true" class="au-hero-veil"></div>
-        <canvas class="au-particles" data-particles="18" aria-hidden="true"></canvas>
-        <div class="au-rise relative flex min-h-[420px] max-w-2xl flex-col justify-center p-6 sm:min-h-[520px] sm:p-12">
-            <span class="au-eyebrow mb-4">{% translate "Review truyện" %}</span>
-            <h1 class="au-serif au-display au-ink">{{ page.title }}</h1>
-            {% if page.intro %}<div class="rich-text mt-4 max-w-md text-base au-ink-soft sm:text-lg">{{ page.intro|richtext }}</div>{% endif %}
-            <div class="mt-8 flex flex-wrap items-center gap-3">
-                {% if novel_index %}<a class="au-btn" href="{% pageurl novel_index %}">{% translate "Danh sách truyện" %} <span class="au-icon-btn size-7">{% include "partials/icon.html" with name="arrow" cls="size-3.5" stroke="1.5" %}</span></a>{% endif %}
-                <a class="au-pill-btn" href="{% pageurl page %}feed/">{% include "partials/icon.html" with name="rss" cls="size-4" %} {% translate "Theo dõi qua RSS" %}</a>
+{# Banner: the theme hero picture across the whole width, golden dust, copy on the open left side. #}
+<section class="au-banner">
+    <canvas class="au-particles" data-particles="30" aria-hidden="true"></canvas>
+    <div class="au-container relative">
+        <div class="au-banner__copy flex flex-col gap-4">
+            <span class="au-eyebrow">{% translate "Review truyện" %}</span>
+            <h1 class="au-serif au-display au-glow-text au-ink">{{ page.title }}</h1>
+            {% if page.intro %}<div class="rich-text max-w-[44ch] text-lg au-ink-soft">{{ page.intro|richtext }}</div>{% endif %}
+            <div class="mt-2 flex flex-wrap items-center gap-3">
+                {% if novel_index %}<a class="au-btn" href="{% pageurl novel_index %}">{% translate "Danh sách truyện" %}</a>{% endif %}
+                <a class="au-pill-btn min-h-12 px-6" href="{% pageurl page %}feed/">{% include "partials/icon.html" with name="rss" cls="size-4" %} {% translate "Theo dõi qua RSS" %}</a>
             </div>
         </div>
     </div>
+    <div class="au-gold-line" aria-hidden="true"></div>
 </section>
 
-{# Layered celestial panel: latest reviews → more reviews. #}
-<div class="au-container mt-8">
-    <div class="au-section px-4 py-7 sm:px-8 sm:py-10 lg:px-10">
-        <canvas class="au-particles" data-particles="34" aria-hidden="true"></canvas>
-        <div class="relative z-[2]">
-            <section aria-labelledby="latest-reviews">
-                {% translate "Mới nhất" as eyebrow %}{% translate "Kỳ review mới" as heading %}
-                {% include "site_a/novels/_section_heading.html" with id="latest-reviews" eyebrow=eyebrow title=heading link_page=novel_index %}
-                {% if latest_reviews %}
-                <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-                    {% for review in latest_reviews|slice:":3" %}{% include "site_a/novels/_review_card.html" with corners=forloop.counter|divisibleby:2 %}{% endfor %}
-                </div>
-                {% else %}
-                <p class="au-glass p-6 au-muted">{% translate "Chưa có bài viết." %}</p>
-                {% endif %}
-            </section>
-
-            {% if latest_reviews|length > 3 %}
-            <section aria-labelledby="more-reviews" class="mt-12">
-                {% translate "Đọc tiếp" as heading %}
-                {% include "site_a/novels/_section_heading.html" with id="more-reviews" title=heading eyebrow="" %}
-                <div class="au-card-wide px-4 py-1 sm:px-5">
-                    {% for review in latest_reviews|slice:"3:" %}{% include "site_a/novels/_review_card.html" with variant="list" %}{% endfor %}
-                </div>
-            </section>
-            {% endif %}
+<div class="au-container">
+{% if latest_reviews %}{% with lead=latest_reviews.0 %}{% with img=lead.card_image %}
+{# Featured: the newest review, joined to the banner. #}
+<article class="au-glass au-interactive group relative grid overflow-hidden rounded-t-none border-t-2 border-t-[var(--au-gold)] lg:grid-cols-[1.1fr_1fr]">
+    <div class="relative min-h-64 overflow-hidden border-b au-line lg:min-h-[28rem] lg:border-b-0 lg:border-e">{% if img %}{% picture img fill-{640x400,960x600,1280x800} format-{avif,webp} sizes="(min-width: 1024px) 55vw, 100vw" class="au-img au-zoom absolute inset-0" alt="" fetchpriority="high" %}{% else %}<div class="au-placeholder absolute inset-0"></div>{% endif %}</div>
+    <div class="flex flex-col gap-4 p-6 sm:p-10 lg:p-14">
+        <div class="flex items-start justify-between gap-4">
+            <span class="au-eyebrow">{% translate "Kỳ mới nhất" %} · {{ lead.get_parent.title }} · {% translate "Kỳ" %} {{ lead.episode_number }}</span>
+            {% if lead.score %}<span class="au-seal au-seal--lg" aria-label="{% blocktranslate with score=lead.score %}Điểm {{ score }} trên 10{% endblocktranslate %}">{{ lead.score }}</span>{% endif %}
         </div>
+        <h2 class="au-serif au-h1 au-glow-text au-ink"><a href="{% pageurl lead %}" class="au-stretched">{{ lead.title }}</a></h2>
+        {% if lead.search_description %}<p class="au-dropcap text-[17px] leading-relaxed au-ink-soft">{{ lead.search_description }}</p>{% endif %}
+        <p class="text-sm au-muted">{% if lead.author %}{{ lead.author.name }} · {% endif %}<time datetime="{{ lead.date|date:'Y-m-d' }}">{{ lead.date|date:"SHORT_DATE_FORMAT" }}</time> · {% blocktranslate count n=lead|reading_time %}{{ n }} phút đọc{% plural %}{{ n }} phút đọc{% endblocktranslate %}{% if lead.chapter_from and lead.chapter_to %} · {% translate "chương" %} {{ lead.chapter_from }}–{{ lead.chapter_to }}{% endif %}</p>
+        <span class="au-btn relative z-[1] mt-2 self-start" aria-hidden="true">{% translate "Đọc kỳ này" %}</span>
     </div>
-</div>
+</article>
+{% endwith %}{% endwith %}
 
-{# Second panel: the novels on the shelf. #}
-{% if novels %}
-<div class="au-container mt-12">
-    <section aria-labelledby="novels" class="au-section px-4 py-7 sm:px-8 sm:py-10 lg:px-10">
-        <canvas class="au-particles" data-particles="24" aria-hidden="true"></canvas>
-        <div class="relative z-[2]">
-            {% translate "Danh sách truyện" as heading %}
-            {% include "site_a/novels/_section_heading.html" with id="novels" title=heading link_page=novel_index eyebrow="" %}
-            <ul class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-                {% for novel in novels %}<li>{% include "site_a/novels/_novel_card.html" %}</li>{% endfor %}
-            </ul>
-        </div>
-    </section>
-</div>
+{# Newest reviews: a grid of glass cards. #}
+{% if latest_reviews|length > 1 %}
+<section aria-labelledby="latest-reviews" class="mt-20">
+    <div class="relative mb-6 flex items-baseline justify-between gap-4 pb-3">
+        <h2 id="latest-reviews" class="au-serif au-h2 au-glow-text au-ink">{% translate "Kỳ review mới" %}</h2>
+        {% if novel_index %}<a href="{% pageurl novel_index %}" class="text-sm font-semibold au-gold-strong hover:underline">{% translate "Xem tất cả" %}</a>{% endif %}
+        <div class="au-gold-line absolute inset-x-0 bottom-0" aria-hidden="true"></div>
+    </div>
+    <div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+        {% for review in latest_reviews|slice:"1:7" %}{% include "site_a/novels/_review_card.html" %}{% endfor %}
+    </div>
+</section>
 {% endif %}
+{% else %}
+<p class="au-glass mt-10 p-6 au-muted">{% translate "Chưa có bài viết." %}</p>
+{% endif %}
+
+{# Bookshelf: the novels on a glass panel with a gold shelf line. #}
+{% if novels %}
+<section aria-labelledby="novels" class="mt-20">
+    <div class="relative mb-6 flex items-baseline justify-between gap-4 pb-3">
+        <h2 id="novels" class="au-serif au-h2 au-glow-text au-ink">{% translate "Kệ truyện" %}</h2>
+        {% if novel_index %}<a href="{% pageurl novel_index %}" class="text-sm font-semibold au-gold-strong hover:underline">{% translate "Danh sách truyện" %}</a>{% endif %}
+        <div class="au-gold-line absolute inset-x-0 bottom-0" aria-hidden="true"></div>
+    </div>
+    <div class="au-section px-4 pt-8 sm:px-8">
+        <ul class="grid grid-cols-2 gap-6 pb-5 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6">
+            {% for novel in novels %}<li>{% include "site_a/novels/_novel_card.html" %}</li>{% endfor %}
+        </ul>
+        <div class="au-gold-line au-shelf-line" aria-hidden="true"></div>
+        <div class="h-6"></div>
+    </div>
+</section>
+{% endif %}
+</div>
 {% endblock %}

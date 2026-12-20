@@ -1,5 +1,5 @@
 {% load i18n wagtailcore_tags %}
-<nav aria-label="Breadcrumb" class="w-fit max-w-full rounded-2xl bg-[var(--au-surface)] px-3 py-1 text-sm au-muted backdrop-blur-sm">
+<nav aria-label="Breadcrumb" class="w-fit max-w-full rounded-[var(--au-radius)] bg-[var(--au-surface)] px-3 py-1 text-sm au-muted backdrop-blur-sm">
     <ol class="flex flex-wrap items-center gap-1.5">
     {% for crumb in page.get_ancestors|slice:"1:" %}
         <li class="inline-flex items-center gap-1.5">{% if not forloop.first %}<span class="au-gold">{% include "partials/icon.html" with name="chevron" cls="size-3.5" stroke="1.5" %}</span>{% endif %}<a class="hover:underline" href="{% pageurl crumb %}">{{ crumb.title }}</a></li>

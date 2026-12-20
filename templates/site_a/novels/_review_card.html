@@ -1,9 +1,9 @@
 {% load i18n wagtailcore_tags wagtailimages_tags core_tags %}
-{# Aurora review card. Args: review, variant = story (default) | list, corners (sparkle corners), novel_title (optional, avoids a query). #}
+{# Aurora review card. Args: review, variant = story (default, glass card with seal score) | list, novel_title (optional, avoids a query). #}
 {% with img=review.card_image %}{% firstof novel_title review.get_parent.title as novel_label %}
 {% if variant == "list" %}
 <article class="group relative flex items-center gap-4 border-b au-line py-3 last:border-0">
-    <div class="relative aspect-[16/10] w-24 shrink-0 overflow-hidden rounded-xl sm:w-28">{% if img %}{% picture img fill-{112x70,224x140} format-{avif,webp} sizes="(min-width: 640px) 112px, 96px" loading="lazy" class="au-img au-zoom" alt="" %}{% else %}<div class="au-placeholder"></div>{% endif %}</div>
+    <div class="relative aspect-[16/10] w-24 shrink-0 overflow-hidden rounded-[var(--au-radius)] sm:w-28">{% if img %}{% picture img fill-{112x70,224x140} format-{avif,webp} sizes="(min-width: 640px) 112px, 96px" loading="lazy" class="au-img au-zoom" alt="" %}{% else %}<div class="au-placeholder"></div>{% endif %}</div>
     <div class="min-w-0 flex-1">
         <span class="au-gold-strong text-[11px] font-semibold">{{ novel_label }} · {% translate "Kỳ" %} {{ review.episode_number }}</span>
         <h3 class="au-serif text-lg leading-snug au-ink"><a href="{% pageurl review %}" class="au-stretched">{{ review.title }}</a></h3>
@@ -13,16 +13,16 @@
     <span aria-hidden="true" class="au-icon-btn hidden size-9 sm:inline-grid">{% include "partials/icon.html" with name="arrow" cls="size-4" stroke="1.5" %}</span>
 </article>
 {% else %}
-<article class="au-story group{% if corners %} au-corners{% endif %}">
-    <div aria-hidden="true" class="au-story__art">{% if img %}{% picture img fill-{320x400,640x800} format-{avif,webp} sizes="(min-width: 768px) 320px, 60vw" loading="lazy" alt="" %}{% else %}<div class="au-placeholder"></div>{% endif %}</div>
-    <div class="relative z-[1] px-4 pt-6 pb-4 sm:px-5">
-        <span class="au-tag">{{ novel_label }} · {% translate "Kỳ" %} {{ review.episode_number }}</span>
-        <h3 class="au-serif mt-3 text-[1.65rem] leading-[1.05] au-ink"><a href="{% pageurl review %}" class="au-stretched">{{ review.title }}</a></h3>
-        <p class="mt-2 line-clamp-2 min-h-[2.6rem] text-[13px] leading-relaxed au-ink-soft">{% firstof review.search_description review.display_title %}</p>
-        <div class="mt-3 flex items-center justify-between">
-            <span class="text-xs au-muted"><time datetime="{{ review.date|date:'Y-m-d' }}">{{ review.date|date:"SHORT_DATE_FORMAT" }}</time> · {% blocktranslate count n=review|reading_time %}{{ n }} phút đọc{% plural %}{{ n }} phút đọc{% endblocktranslate %}{% if review.score %} · ★ {{ review.score }}/10{% endif %}</span>
-            <span aria-hidden="true" class="au-icon-btn size-9">{% include "partials/icon.html" with name="arrow" cls="size-4" stroke="1.5" %}</span>
+<article class="au-story group">
+    <div aria-hidden="true" class="au-story__art">{% if img %}{% picture img fill-{480x270,800x450} format-{avif,webp} sizes="(min-width: 1280px) 30vw, (min-width: 640px) 50vw, 100vw" loading="lazy" alt="" %}{% else %}<div class="au-placeholder"></div>{% endif %}</div>
+    <div class="flex flex-1 flex-col gap-2 p-5">
+        <div class="flex items-center justify-between gap-3">
+            <span class="au-eyebrow">{{ novel_label }} · {% translate "Kỳ" %} {{ review.episode_number }}</span>
+            {% if review.score %}<span class="au-seal au-seal--sm" aria-label="{% blocktranslate with score=review.score %}Điểm {{ score }} trên 10{% endblocktranslate %}">{{ review.score }}</span>{% endif %}
         </div>
+        <h3 class="au-serif text-[1.7rem] leading-[1.1] au-ink"><a href="{% pageurl review %}" class="au-stretched">{{ review.title }}</a></h3>
+        <p class="line-clamp-2 text-sm leading-relaxed au-ink-soft">{% firstof review.search_description review.display_title %}</p>
+        <p class="mt-auto pt-1 text-xs au-muted"><time datetime="{{ review.date|date:'Y-m-d' }}">{{ review.date|date:"SHORT_DATE_FORMAT" }}</time> · {% blocktranslate count n=review|reading_time %}{{ n }} phút đọc{% plural %}{{ n }} phút đọc{% endblocktranslate %}</p>
     </div>
 </article>
 {% endif %}

@@ -142,6 +142,42 @@ def test_blog_home_lists_novels_and_latest_reviews(client_a, novel):
     assert 'class="au-nav-link" href="/truyen/"' in html  # novel index is in the menu
 
 
+def test_blog_home_layout_banner_featured_grid_and_shelf(client_a, novel):
+    newest = ReviewPage.objects.child_of(novel).live().order_by("-first_published_at").first()
+    newest.score = 9
+    newest.save_revision().publish()
+    novel.overall_score = 8
+    novel.save_revision().publish()
+
+    response = client_a.get("/")
+    reviews = list(response.context["latest_reviews"])
+    assert reviews[0].pk == newest.pk and len(reviews) <= 7
+    html = response.content.decode()
+    assert 'class="au-banner"' in html and 'data-particles="30"' in html
+    # featured review: big seal with an accessible label, then the grid and the shelf
+    assert 'class="au-seal au-seal--lg" aria-label="Điểm 9 trên 10"' in html
+    assert 'id="latest-reviews"' in html and "Kệ truyện" in html
+    # a novel without a cover shows its title set in type, and its score as a seal
+    assert '<span class="au-cover__title" aria-hidden="true">' in html
+    assert 'aria-label="Điểm 8 trên 10">8</span>' in html
+
+
+def test_blog_home_english_strings(client_a, novel):
+    html = client_a.get("/en/").content.decode()
+    assert "Bookshelf" in html and "Kệ truyện" not in html
+
+
+def test_aurora_css_exposes_tuning_variables():
+    css = (settings.BASE_DIR / "core/static/css/theme-aurora.css").read_text(encoding="utf-8")
+    for var in ("--au-glass-alpha", "--au-glass-blur", "--au-line-rgb", "--au-line-alpha", "--au-font-serif",
+                "--au-hero-position", "--au-hero-veil", "--au-section-bg", "--au-glow-strength", "--au-radius"):
+        assert f"{var}:" in css, var
+    header_rule = re.search(r"\.au-header \{([^}]*)\}", css).group(1)
+    assert "position: sticky" in header_rule and "top: 0" in header_rule
+    assert "--au-gold: #d9b36c" in css  # Trăng & Kim gold in dark mode
+    assert (settings.BASE_DIR / "docs/aurora-theme.md").exists()
+
+
 def test_review_card_image_falls_back_to_novel_cover(novel):
     cover = Image.objects.create(title="cover", file=get_test_image_file())
     novel.cover = cover

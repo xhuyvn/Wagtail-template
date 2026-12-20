@@ -3,11 +3,11 @@
 {% block content %}
 <article class="au-container mt-2">
     {% include "site_a/novels/_breadcrumb.html" %}
-    <header class="au-glass au-corners relative mt-5 grid gap-8 overflow-hidden rounded-[30px] p-6 sm:grid-cols-[220px_1fr] sm:p-10">
+    <header class="au-glass relative mt-5 grid gap-8 overflow-hidden rounded-[var(--au-radius)] p-6 sm:grid-cols-[220px_1fr] sm:p-10">
         <canvas class="au-particles" data-particles="16" aria-hidden="true"></canvas>
         <div class="relative mx-auto w-48 sm:w-full">
-            <div class="aspect-[2/3] overflow-hidden rounded-[18px] border border-[var(--au-gold)] shadow-[var(--au-shadow)]">
-                {% if page.cover %}{% picture page.cover fill-{220x330,440x660} format-{avif,webp} sizes="(min-width: 640px) 280px, 192px" class="au-img" fetchpriority="high" %}{% else %}<div class="au-placeholder"></div>{% endif %}
+            <div class="au-cover"><div class="au-cover__inner">
+                {% if page.cover %}{% picture page.cover fill-{220x330,440x660} format-{avif,webp} sizes="(min-width: 640px) 280px, 192px" class="au-img" fetchpriority="high" %}{% else %}<span class="au-cover__title" aria-hidden="true">{{ page.title }}</span>{% endif %}</div>
             </div>
         </div>
         <div class="au-rise relative flex flex-col justify-center">
@@ -15,12 +15,12 @@
                 <span class="au-tag">{{ page.get_status_display }}</span>
                 {% for g in genres %}<a class="au-tag hover:border-[var(--au-gold)]" href="{% pageurl page.get_parent %}?genre={{ g.slug|urlencode }}">{{ g.name }}</a>{% endfor %}
             </div>
-            <h1 class="au-serif au-display mt-3 au-ink">{{ page.title }}</h1>
+            <h1 class="au-serif au-display au-glow-text mt-3 au-ink">{{ page.title }}</h1>
             {% if page.original_title %}<p class="au-serif mt-2 text-xl italic au-ink-soft" lang="">{{ page.original_title }}</p>{% endif %}
             <dl class="mt-5 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
                 {% if page.novel_author %}<dt class="au-muted">{% translate "Tác giả" %}</dt><dd class="au-ink">{{ page.novel_author }}</dd>{% endif %}
                 {% if page.total_chapters %}<dt class="au-muted">{% translate "Tổng số chương" %}</dt><dd class="au-ink">{{ page.total_chapters }}</dd>{% endif %}
-                {% if page.overall_score %}<dt class="au-muted">{% translate "Điểm" %}</dt><dd class="au-ink"><span class="au-gold">★</span> {{ page.overall_score }}/10</dd>{% endif %}
+                {% if page.overall_score %}<dt class="au-muted self-center">{% translate "Điểm" %}</dt><dd class="py-1"><span class="au-seal" aria-label="{% blocktranslate with score=page.overall_score %}Điểm {{ score }} trên 10{% endblocktranslate %}">{{ page.overall_score }}</span></dd>{% endif %}
                 {% if page.source_url %}<dt class="au-muted">{% translate "Nguồn" %}</dt><dd><a class="au-ink underline decoration-[var(--au-gold)] underline-offset-2" href="{{ page.source_url }}" rel="nofollow noopener" target="_blank">{{ page.source_url|truncatechars:40 }}</a></dd>{% endif %}
             </dl>
 
@@ -36,7 +36,7 @@
             {% endif %}
 
             <div class="mt-7 flex flex-wrap gap-3">
-                {% if latest_review %}<a class="au-btn" href="{% pageurl latest_review %}">{% translate "Đọc kỳ mới nhất" %} <span class="au-icon-btn size-7">{% include "partials/icon.html" with name="arrow" cls="size-3.5" stroke="1.5" %}</span></a>{% endif %}
+                {% if latest_review %}<a class="au-btn" href="{% pageurl latest_review %}">{% translate "Đọc kỳ mới nhất" %}</a>{% endif %}
                 <a href="{% pageurl page %}feed/" class="au-pill-btn">{% include "partials/icon.html" with name="rss" cls="size-4" %} {% translate "Theo dõi qua RSS" %}</a>
             </div>
         </div>

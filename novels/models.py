@@ -92,7 +92,7 @@ class BlogHomePage(AsciiSlugMixin, SiteTemplateMixin, SeoMixin, RoutablePageMixi
 
     def get_context(self, request, *args, **kwargs):
         context = super().get_context(request, *args, **kwargs)
-        context["latest_reviews"] = self.latest_reviews()
+        context["latest_reviews"] = self.latest_reviews(limit=7)  # one featured + six cards
         context["novel_index"] = NovelIndexPage.objects.live().child_of(self).first()
         context["novels"] = self.latest_novels()
         return context

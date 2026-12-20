@@ -72,6 +72,7 @@ EN = {
     "Đã lưu “%(page)s” thành mẫu “%(name)s”.": "Saved “%(page)s” as the template “%(name)s”.",
     "Chọn một mẫu để bắt đầu với bố cục có sẵn. Biểu mẫu sẽ tải lại, nên hãy chọn trước khi viết.":
         "Pick a template to start from a ready-made layout. The form reloads, so choose before you write.",
+    "Kệ truyện": "Bookshelf", "Đọc kỳ này": "Read this episode", "Điểm %(score)s trên 10": "Score %(score)s out of 10",
 }
 PLURALS = {
     "%(n)s bài": ("%(n)s post", "%(n)s posts"),

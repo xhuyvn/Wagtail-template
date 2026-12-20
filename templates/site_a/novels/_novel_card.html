@@ -1,13 +1,14 @@
 {% load i18n wagtailcore_tags wagtailimages_tags %}
-{# Novel cover card (glass frame, 2:3 cover, status tag). Args: novel, heading ("h2" default). #}
-<article class="au-glass au-interactive group relative flex h-full flex-col p-2">
-    <div class="relative aspect-[2/3] overflow-hidden rounded-[16px]">
-        {% if novel.cover %}{% picture novel.cover fill-{200x300,400x600} format-{avif,webp} sizes="(min-width: 1024px) 220px, (min-width: 640px) 30vw, 45vw" loading="lazy" class="au-img au-zoom" alt="" %}{% else %}<div class="au-placeholder"></div>{% endif %}
-        <span class="au-tag absolute start-3 top-3">{{ novel.get_status_display }}</span>
-        {% if novel.overall_score %}<span class="au-tag absolute end-3 top-3">★ {{ novel.overall_score }}/10</span>{% endif %}
+{# Novel cover card: gold-framed 2:3 cover (or the title set in type), status and score below. Args: novel. #}
+<article class="au-interactive group relative flex h-full flex-col gap-2.5 border border-transparent">
+    <div class="au-cover">
+        <div class="au-cover__inner">
+            {% if novel.cover %}{% picture novel.cover fill-{200x300,400x600} format-{avif,webp} sizes="(min-width: 1280px) 220px, (min-width: 640px) 30vw, 45vw" loading="lazy" class="au-img au-zoom" alt="" %}{% else %}<span class="au-cover__title" aria-hidden="true">{{ novel.title }}</span>{% endif %}
+        </div>
+        {% if novel.overall_score %}<span class="au-seal au-seal--sm absolute -end-2 -top-2" aria-label="{% blocktranslate with score=novel.overall_score %}Điểm {{ score }} trên 10{% endblocktranslate %}">{{ novel.overall_score }}</span>{% endif %}
     </div>
-    <div class="flex flex-1 flex-col px-2 pt-3 pb-2">
-        <h2 class="au-serif au-h3 au-ink"><a href="{% pageurl novel %}" class="au-stretched">{{ novel.title }}</a></h2>
-        {% if novel.novel_author %}<p class="mt-1 text-xs au-muted">{{ novel.novel_author }}</p>{% endif %}
+    <div class="px-1 pb-1">
+        <h2 class="au-serif text-xl leading-tight au-ink"><a href="{% pageurl novel %}" class="au-stretched">{{ novel.title }}</a></h2>
+        <p class="mt-1 text-xs au-muted">{% if novel.novel_author %}{{ novel.novel_author }} · {% endif %}{{ novel.get_status_display }}</p>
     </div>
 </article>
